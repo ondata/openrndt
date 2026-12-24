@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-24 (CSW: SortBy e guida INSPIRE)
+
+- **Corretta un'affermazione sbagliata**: la INSPIRE Technical Guidance Discovery Services v3.1 (testi 2011 e 2023) non cita l'ordinamento, quindi `SortBy` ignorato non è una non conformità INSPIRE. Il difetto resta, riverificato live: contraddice `CoreSortables: Title, Modified` del GetCapabilities. Corretti `ref/csw-rndt.md`, `ref/rest-api-rndt.md`, `known-issues.md` e la issue #5.
+
 ## 2026-11-10 (README: badge DeepWiki)
 
 - `deepwiki.com/badge.svg` risponde 429 con la pagina «Vercel Security Checkpoint» e su GitHub restava il solo testo: ora badge statico shields.io, stesso link.

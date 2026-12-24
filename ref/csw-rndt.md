@@ -38,7 +38,7 @@ Operazioni supportate: `GetCapabilities`, `DescribeRecord`, `GetRecords`, `GetRe
 
 ### `SortBy` ignorato, in contraddizione con le capabilities dichiarate
 
-Il server dichiara `CoreSortables: [Title, Modified]`, ma una `GetRecords` con `<ogc:SortBy>` su `apiso:Modified` in `DESC` e in `ASC` restituisce **lo stesso ordine** (stessi primi ID: `age:D_E973_MARSAGLIA`, `R_SARDEG:393f76de-…`, `age:D_F155_MESERO`). L'ordinamento non è applicato. Non conforme alla INSPIRE TG Discovery Services v3.1, che la pagina ufficiale dichiara di rispettare. Issue #5.
+Il server dichiara `CoreSortables: [Title, Modified]`, ma una `GetRecords` con `<ogc:SortBy>` su `apiso:Modified` in `DESC` e in `ASC` restituisce **lo stesso ordine** (stessi primi ID: `age:D_E973_MARSAGLIA`, `R_SARDEG:393f76de-…`, `age:D_F155_MESERO`). L'ordinamento non è applicato e non c'è alcun errore. Riverificato il 2026-12-24, anche con `apiso:title`, `apiso:modified` e `dct:modified`. La INSPIRE TG Discovery Services v3.1 non cita l'ordinamento: il difetto è rispetto alle capabilities, non alla guida. Issue #5.
 
 ### Filtro per data: o eccezione, o semanticamente sbagliato
 
