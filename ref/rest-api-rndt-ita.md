@@ -79,4 +79,4 @@ Verificate live il 2026-07-17; dettaglio in `tmp/bugs-incoerenze.md`.
 | `f`: `atom, json, csw, rss, csv, kml, eros, json-source` | Tutti rispondono HTTP 200. `html` non è elencato ma è usato negli esempi della pagina stessa; per `search`, `f=html` e `f=xml` restituiscono in realtà `application/atom+xml`. |
 | `start` «insieme al parametro `max`» | La tabella documenta `num`, il testo cita `max`: entrambi accettati dall'endpoint. |
 | Gli esempi descrivono un ordinamento | Gli URL degli esempi non contengono il parametro `sort`. |
-| «usare la Ricerca Dettagliata → Anteprima → copiare il link» | Il link copiato punta all'IP interno `http://192.168.3.34:8080/…`, irraggiungibile dall'esterno (issue #2). Il percorso ufficialmente consigliato per imparare la sintassi produce quindi un URL non funzionante. |
+| «usare la Ricerca Dettagliata → Anteprima → copiare il link» | **Risolto** (issue #2). Fino all'estate 2026 il link copiato puntava all'IP interno `http://192.168.3.34:8080/…`, irraggiungibile dall'esterno. Dal codice della pagina, letto il 2026-12-24, l'host viene sostituito con `https://geodati.gov.it/geoportal-catalog`. |

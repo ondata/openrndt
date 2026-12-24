@@ -187,18 +187,23 @@ La CLI `openrndt` controlla esplicitamente `found` e solleva `ItemNotFoundError`
 producendo un messaggio leggibile su stderr invece di restituire silenziosamente
 un oggetto senza `_source`.
 
-## ⚠️ Nota — link `alternate` nel JSON di `get` puntano a IP interno
+## Nota — link `alternate` con IP interno (risolto)
 
-I link di navigazione nel JSON dell'endpoint item (`links[].href` con
-`rel: "alternate"`) puntano a un IP interno del server RNDT:
+Fino all'estate 2026 i link di navigazione con `rel: "alternate"` (`links[].href`)
+puntavano a un IP interno del server RNDT, irraggiungibile dall'esterno (issue #2):
 
 ```
 http://192.168.3.34:8080/geoportal-catalog/rest/metadata/item/...
 ```
 
-I link ai servizi reali (WMS, WFS, download) presenti in `_source.links_s`
-sono corretti e pubblici. Usare quelli per navigazione e download effettivi.
-Il bug è lato server e non è documentato ufficialmente.
+Verificato il 2026-12-24: nei risultati di `search` usano il dominio pubblico
+e rispondono 200.
+
+```
+https://geodati.gov.it/geoportal-catalog/rest/metadata/item/...
+```
+
+Per i servizi reali (WMS, WFS, download) i link restano quelli in `_source.links_s`.
 
 ## Note tecniche
 

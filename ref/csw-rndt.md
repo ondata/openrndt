@@ -26,7 +26,7 @@ Operazioni supportate: `GetCapabilities`, `DescribeRecord`, `GetRecords`, `GetRe
 | `Filter-FES-KVP-Advanced` | `false` |
 | `Transaction` | `false` |
 | `OpenSearch` | `true` |
-| `OpenSearchDescriptionDocument` | `http://192.168.3.34:8080/geoportal-catalog/opensearch/description` |
+| `OpenSearchDescriptionDocument` | `https://geodati.gov.it/geoportal-catalog/opensearch/description` (aggiornato il 2026-12-24) |
 
 ## Cosa funziona (verificato)
 
@@ -66,9 +66,9 @@ Con zero risultati il server emette:
 
 `numberOfRecordsMatched` è tipizzato `nonNegativeInteger` nello schema CSW 2.0.2: `[object Object]` rende la risposta non valida e rompe i client conformi. È la stessa causa del `total` di tipo variabile sull'API REST (l'oggetto Elasticsearch `{value, relation}` serializzato senza estrarre `value`).
 
-### IP interno nelle capabilities
+### IP interno nelle capabilities (risolto)
 
-Il documento di GetCapabilities pubblicizza l'OpenSearch description a `http://192.168.3.34:8080/geoportal-catalog/opensearch/description`, indirizzo privato irraggiungibile. Issue #2 si propaga quindi nei metadati del servizio di discovery INSPIRE.
+Fino all'estate 2026 il documento di GetCapabilities pubblicizzava l'OpenSearch description a `http://192.168.3.34:8080/geoportal-catalog/opensearch/description`, indirizzo privato irraggiungibile (issue #2). Verificato il 2026-12-24: l'URL è ora `https://geodati.gov.it/geoportal-catalog/opensearch/description` e risponde 200.
 
 ## La guida operativa ufficiale descrive un servizio diverso da quello attivo
 
