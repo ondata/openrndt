@@ -4,6 +4,11 @@
 
 - **Corretta un'affermazione sbagliata**: la INSPIRE Technical Guidance Discovery Services v3.1 (testi 2011 e 2023) non cita l'ordinamento, quindi `SortBy` ignorato non è una non conformità INSPIRE. Il difetto resta, riverificato live: contraddice `CoreSortables: Title, Modified` del GetCapabilities. Corretti `ref/csw-rndt.md`, `ref/rest-api-rndt.md`, `known-issues.md` e la issue #5.
 
+## 2026-12-24 (issue sui difetti a monte)
+
+- **#9 risolta a monte**, riprovata nell'interfaccia della Ricerca Dettagliata: 115 risultati con «Considera valori vuoti», 16 senza (a luglio 0 e 15). Aggiornati `known-issues.md` (punto 1 delle segnalazioni) e `advanced-search-form.md`.
+- **#4, #5 e #8 chiuse come «not planned»**: difetti ancora presenti, riverificati oggi, già segnalati ad AgID (punti 2, 3 e 6) e non correggibili qui. Lo stato resta nella tabella di `known-issues.md`.
+
 ## 2026-11-10 (README: badge DeepWiki)
 
 - `deepwiki.com/badge.svg` risponde 429 con la pagina «Vercel Security Checkpoint» e su GitHub restava il solo testo: ora badge statico shields.io, stesso link.

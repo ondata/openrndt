@@ -55,7 +55,7 @@ Sono FeatureSet Esri in EPSG:3857 (`wkid` 102100) con campi come `COD_REG` e `NO
 
 # Note per chi replica il form
 
-* Il filtro data con «Considera valori vuoti» nel codice attuale include i record senza quel campo: sul caso dell'issue #9 (`incendi`, Creazione 2024-01-01/2026-07-18) la query con la casella dà 111 contro i 15 senza. L'issue descriveva la versione del 2026-07-18, che metteva in AND tutti e tre i campi data. La correzione è vista nel codice e misurata sulla REST, non ancora riprovata nell'interfaccia (vedi [bug noti](known-issues.md)).
+* Il filtro data con «Considera valori vuoti» nel codice attuale include i record senza quel campo: sul caso dell'issue #9 (`incendi`, Creazione 2024-01-01/2026-07-18) il 2026-12-24 l'interfaccia dà 115 risultati con la casella e 16 senza, gli stessi numeri della REST. L'issue, ora chiusa, descriveva la versione del 2026-07-18, che metteva in AND tutti e tre i campi data. Vedi [bug noti](known-issues.md).
 * I filtri tematici (INSPIRE, prioritari, open data, ambito, elevato valore) valgono solo con «Dati»: passando a «Servizi» il form li scarta.
 * Il portale respinge il browser headless con user agent di default («App offline», con codice errore); con uno user agent desktop si apre. Un overlay di caricamento (`#loadingSelectTotal`) resta attivo in headless e blocca i clic, quindi il comportamento è stato ricavato dal codice e non compilando il form.
 
