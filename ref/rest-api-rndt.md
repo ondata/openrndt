@@ -101,9 +101,9 @@ curl -X POST -H 'Content-Type: application/xml' --data @query.xml \
 # </ogc:SortProperty></ogc:SortBy>  → ordine invariato
 ```
 
-Questo viola la INSPIRE *Technical Guidance for the implementation of INSPIRE
-Discovery Services v3.1*, che richiede il supporto dell'ordinamento (`SortBy`)
-nel servizio di discovery CSW.
+Riverificato il 2026-12-24, stesso esito. Contraddice il `GetCapabilities` del
+servizio, che dichiara `CoreSortables: Title, Modified`. La INSPIRE *Technical
+Guidance* Discovery Services v3.1 invece non cita l'ordinamento. Issue #5.
 
 ## Formati output
 
