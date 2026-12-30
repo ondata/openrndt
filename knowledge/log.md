@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Update**: [cli/search.md](/cli/search.md) — `--format table`, una riga per scheda con l'id intero (issue #61).
 * **Update**: [cli/search.md](/cli/search.md), [cli/footprints.md](/cli/footprints.md), [library/python-api.md](/library/python-api.md) — `--open` / `open_data`; valori di `--sort`.
 * **Update**: [api/known-issues.md](/api/known-issues.md) — riverifica delle segnalazioni, pagina ufficiale del 6 novembre 2026, `scripts/verifica_segnalazioni.py`.
 * **Update**: [api/known-issues.md](/api/known-issues.md) — punto 8 delle segnalazioni ad AgID, `_id` diverso dal fileid: misura sull'intero catalogo (issue #48).

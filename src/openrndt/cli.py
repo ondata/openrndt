@@ -94,7 +94,8 @@ def _root(
         "--format",
         "-F",
         help=(
-            "Formato di output: json (default), table, csv, compact (NDJSON per agenti, solo per search). "
+            "Formato di output: json (default), table (per search una riga per scheda, con l'id intero), csv, "
+            "compact (NDJSON per agenti, solo per search). "
             "Se omesso, `search --profile` passa automaticamente a table."
         ),
         case_sensitive=False,
@@ -464,17 +465,22 @@ def _qgis_result_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
 _TABLE_LICENSE_MAX = 60
 
 
-def _rows_for_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _rows_for_table(rows: list[dict[str, Any]], *, preset: bool = False) -> list[dict[str, Any]]:
     """Adatta le righe alla lettura a terminale.
 
     Solo per `--format table`: `url` e `geolibre_url` escono (un indirizzo
     lungo rende illeggibile la tabella), `open` diventa sì/no e `license` viene troncata, perché il
     campo del RNDT contiene spesso interi paragrafi di disclaimer. In `csv`,
-    `compact` e `footprints` i valori restano interi.
+    `compact` e `footprints` i valori restano interi. Senza i profili `gis` e
+    `qgis` (``preset``) escono anche `author` e `bbox`, e la data perde l'ora:
+    così ogni scheda sta su una riga (#61).
     """
+    hidden = {"url", "geolibre_url"} if preset else {"url", "geolibre_url", "author", "bbox"}
     adapted: list[dict[str, Any]] = []
     for row in rows:
-        new_row = {k: v for k, v in row.items() if k not in {"url", "geolibre_url"}}
+        new_row = {k: v for k, v in row.items() if k not in hidden}
+        if not preset and isinstance(new_row.get("updated"), str):
+            new_row["updated"] = new_row["updated"][:10]
         if isinstance(new_row.get("open"), bool):
             new_row["open"] = "sì" if new_row["open"] else "no"
         license_text = new_row.get("license")
@@ -766,9 +772,10 @@ def search(
         return
     title = f"RNDT — {payload.get('num', len(rows))} di {payload.get('total', '?')}"
     caption = _table_date_caption(rows[0])
+    preset = profile in {"gis", "qgis"}
     if mode == "table":
-        rows = _rows_for_table(rows)
-    output.emit(payload, table_rows=rows, table_title=title, table_caption=caption)
+        rows = _rows_for_table(rows, preset=preset)
+    output.emit(payload, table_rows=rows, table_title=title, table_caption=caption, one_line=not preset)
 
 
 @app.command()

@@ -63,6 +63,8 @@ openrndt search -q 'apiso_OrganizationName_txt:ispra' --open
 
 # Campi data negli output
 
+Con `--format table` ogni scheda sta su una riga e l'id resta intero, per poterlo copiare (#61): `title`, `org` e `license` si accorciano con `…`, `updated` perde l'ora, `author` e `bbox` escono. Se il terminale è stretto escono, nell'ordine, `license`, `org` e `updated`, e la didascalia dice quali; se nemmeno così un id ci sta, la tabella esce dal terminale. I profili `gis` e `qgis`, `csv` e `compact` tengono tutte le colonne.
+
 Negli output `table`, `csv` e `compact`:
 
 - `updated` = `_source.apiso_Modified_dt`, la data della **scheda di metadato**: lo stesso campo su cui filtrano `--updated-from`/`--updated-to` e l'unico valorizzato sul 100% del catalogo;
