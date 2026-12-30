@@ -1070,3 +1070,14 @@ def test_list_layers_probe_all_and_none():
     assert routes[ORTO].call_count == 1
     with pytest.raises(ValueError, match="probe non valido"):
         list_layers("m_amte:d", PCN_RESOURCES, timeout=1, probe="tutti")
+
+
+@respx.mock
+def test_list_layers_probe_limit_skips_service_and_counts():
+    routes = _pcn_mocks()
+    kwargs = {"timeout": 1, "title": "Ortofoto", "record_type": "service"}
+    rows = list_layers("m_amte:s", PCN_RESOURCES, probe="record", probe_limit=1, **kwargs)
+    assert {(r["getmap"], r["getmap_error"]) for r in rows} == {(None, "non provato: 2 layer da provare, più di 1")}
+    assert not routes[ORTO].called and not routes[DATEVOLO].called
+    rows = list_layers("m_amte:s", PCN_RESOURCES, probe="record", probe_limit=2, **kwargs)
+    assert [r["getmap"] for r in rows] == ["server-error", "ok"]

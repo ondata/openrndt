@@ -586,6 +586,27 @@ def test_cli_resources_layers_probe_none_skips_getmap(item_response_json):
     assert layer["getmap"] is None and layer["getmap_error"] is None
 
 
+@respx.mock
+def test_cli_resources_layers_many_layers_warns_and_lets_choose(item_response_json, monkeypatch):
+    monkeypatch.setattr("openrndt.cli.PROBE_LIMIT", 0)
+    respx.get(f"{DEFAULT_BASE_URL}/rest/metadata/item/age%3AD_E973_MARSAGLIA").mock(
+        return_value=httpx.Response(200, json=item_response_json)
+    )
+    respx.get(AE_CAPS).mock(return_value=httpx.Response(200, text=AE_CAPS_XML))
+    getmap = respx.get(url__regex=AE_GETMAP).mock(return_value=httpx.Response(200, content=b"\x89PNG\r\n\x1a\n"))
+    args = ["resources", "age:D_E973_MARSAGLIA", "--layers"]
+
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert not getmap.called
+    assert json.loads(result.stdout)["layers"][0]["getmap"] is None
+    assert "1 layer da provare" in result.stderr and "--probe record" in result.stderr
+
+    result = runner.invoke(app, [*args, "--probe", "record"])
+    assert json.loads(result.stdout)["layers"][0]["getmap"] == "ok"
+    assert "--probe" not in result.stderr
+
+
 @pytest.mark.parametrize("args", [["--probe", "all"], ["--layers", "--probe", "tutti"]])
 def test_cli_resources_probe_usage_errors(args):
     result = runner.invoke(app, ["resources", "age:D_E973_MARSAGLIA", *args])

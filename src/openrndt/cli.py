@@ -26,6 +26,7 @@ from openrndt.item import (
     resolve_item_id,
 )
 from openrndt.resources import (
+    PROBE_LIMIT,
     check_resources,
     extract_resources,
     geolibre_map_url,
@@ -978,6 +979,13 @@ def get(
     output.emit(record)
 
 
+def _warn_not_probed(rows: list[dict[str, Any]]) -> None:
+    """Avvisa su stderr dei servizi con troppi layer per provarli senza una scelta esplicita."""
+    skipped = {r["service"]: r["getmap_error"] for r in rows if "layer da provare" in (r["getmap_error"] or "")}
+    for service, reason in skipped.items():
+        typer.echo(f"{service}: {reason}. Con --probe record si provano tutti, con --probe none nessuno.", err=True)
+
+
 @app.command()
 def resources(
     item_ids: list[str] = typer.Argument(
@@ -992,12 +1000,12 @@ def resources(
     layers: bool = typer.Option(
         False,
         "--layers",
-        help="Legge le GetCapabilities di ogni WMS e WMTS ed elenca i layer, ognuno con un geolibre_url che lo mette sulla mappa (WMTS: solo in griglia Web Mercator, con CORS provato su una tile). Sostituisce --check.",
+        help="Legge le GetCapabilities di ogni WMS e WMTS ed elenca i layer, ognuno con un geolibre_url che lo mette sulla mappa (WMTS: solo in griglia Web Mercator, con CORS provato su una tile). Per i WMS fa anche una GetMap di prova: vedi --probe. Sostituisce --check.",
     ),
     probe: str | None = typer.Option(
         None,
         "--probe",
-        help="Con --layers: GetMap di prova sui layer WMS, a una scala che il layer disegna; esito in getmap (ok, server-error, no-response) e getmap_error. record (default): solo i layer della scheda (tutti, per una scheda di servizio); all: tutti i layer dei servizi; none: nessuna prova.",
+        help="Con --layers: GetMap di prova sui layer WMS, a una scala che il layer disegna; esito in getmap (ok, server-error, no-response) e getmap_error. record: solo i layer della scheda (tutti, per una scheda di servizio); all: tutti i layer dei servizi; none: nessuna prova. Senza --probe vale record, ma un servizio con più di 20 layer da provare non viene provato: un avviso su stderr dice quanti sono.",
     ),
 ) -> None:
     """Estrae risorse fruibili (WMS/WMTS/WFS/download) e, opzionalmente, le verifica."""
@@ -1050,7 +1058,10 @@ def resources(
                 title=item_record(payload).get("title"),
                 probe=probe or "record",
                 record_type=record_type if isinstance(record_type, str) else None,
+                probe_limit=PROBE_LIMIT if probe is None else None,
             )
+            if probe is None:
+                _warn_not_probed(entry["layers"])
         entries.append(entry)
 
     if not batch:

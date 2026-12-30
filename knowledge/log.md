@@ -1,5 +1,9 @@
 # Knowledge Bundle — Update Log
 
+## 2026-12-30
+
+* **Update**: [cli/resources.md](/cli/resources.md), [library/python-api.md](/library/python-api.md) — senza `--probe`, oltre 20 layer per servizio nessuna prova e avviso; `probe_limit` in `list_layers`.
+
 ## 2026-11-26
 
 * **Update**: [cli/resources.md](/cli/resources.md) — `--probe`: GetMap di prova per layer WMS, campi `getmap`/`getmap_error`, scelta dei layer della scheda, limiti di scala (issue #31).

@@ -675,6 +675,9 @@ def best_matching_layer(title: str, layers: list[dict[str, Any]]) -> str | None:
 # --- GetMap di controllo per layer (issue #31) --------------------------------
 
 _DEFAULT_CHECK_SCALE = 25000.0
+# Oltre questo numero di layer da provare in un servizio, la CLI non parte da sola: avvisa e lascia scegliere.
+# Campione del 2026-12-30: 41 servizi WMS su 55 stanno entro 20 layer, uno ne ha 1.129.
+PROBE_LIMIT = 20
 _METERS_PER_DEGREE = 2 * math.pi * 6378137 / 360
 # Eccezioni che dicono che il server rifiuta la richiesta di prova, non che il layer è rotto.
 _UNTESTED_CODES = {"InvalidCRS", "InvalidSRS", "InvalidFormat"}
@@ -816,6 +819,7 @@ def list_layers(
     title: str | None = None,
     probe: str | None = None,
     record_type: str | None = None,
+    probe_limit: int | None = None,
 ) -> list[dict[str, Any]]:
     """Layer con nome dei servizi WMS e WMTS di una scheda, ognuno con un `geolibre_url`.
 
@@ -841,6 +845,9 @@ def list_layers(
     a ``title``). L'esito va in ``getmap`` (``ok``, ``server-error``,
     ``no-response``; ``None`` se non provato) e ``getmap_error`` (messaggio
     dell'errore, o perché il layer non è stato provato).
+
+    ``probe_limit``: se in un servizio i layer da provare con ``"record"`` sono
+    di più, non se ne prova nessuno e ``getmap_error`` ne dice il numero.
     """
     from openrndt.search import geolibre_url
 
@@ -888,10 +895,13 @@ def list_layers(
         else:
             to_probe = set()
         unmatched = probe == "record" and not to_probe
+        too_many = probe == "record" and probe_limit is not None and len(to_probe) > probe_limit
         for layer in caps["layers"]:
             name = layer["name"]
             row = {**row_base, "name": name, "title": layer["title"], "note": http_note}
-            if name in to_probe:
+            if name in to_probe and too_many:
+                row["getmap_error"] = f"non provato: {len(to_probe)} layer da provare, più di {probe_limit}"
+            elif name in to_probe:
                 row["getmap"], row["getmap_error"] = probe_wms_layer(
                     wms_getmap_check_url(base, caps["version"], layer), timeout
                 )

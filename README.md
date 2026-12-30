@@ -161,7 +161,7 @@ openrndt resources age:D_E973_MARSAGLIA
 # Layer di ogni WMS e WMTS, ognuno con un geolibre_url che lo apre già sulla mappa
 openrndt resources r_emiro:2022-03-11T113115 --layers
 
-# Una GetMap di prova su ogni layer WMS dei servizi della scheda (default: solo i layer della scheda)
+# Una GetMap di prova su ogni layer WMS dei servizi della scheda (default: solo i layer della scheda, e nessuna prova oltre 20 layer per servizio)
 openrndt resources r_emiro:2022-03-11T113115 --layers --probe all
 
 # Il link a GeoLibre web con il layer della scheda già sulla mappa
