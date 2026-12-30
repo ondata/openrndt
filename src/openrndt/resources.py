@@ -1044,10 +1044,11 @@ def parse_arcgis_url(url: str) -> dict[str, Any] | None:
     """``{"service", "type", "layer"}`` di un indirizzo ArcGIS REST, ``None`` per ogni altro.
 
     ``…/MapServer/3`` è il servizio ``…/MapServer`` col layer ``"3"``.
-    ``…/MapServer/WMSServer`` e ``…/MapServer/WMTS`` sono servizi OGC.
+    ``…/MapServer/WMSServer``, ``…/MapServer/WMTS`` e ``…/MapServer?SERVICE=WMTS``
+    sono servizi OGC.
     """
     match = _ARCGIS_RE.match(url.strip())
-    if not match:
+    if not match or any(k.lower() == "service" for k, _ in parse_qsl(urlparse(url).query)):
         return None
     kind = _ARCGIS_TYPES[match[2].lower()]
     return {"service": f"{match[1]}/{kind}", "type": kind, "layer": match[3]}
@@ -1584,7 +1585,7 @@ def geolibre_map_url(item_payload: dict[str, Any], *, timeout: float | None = No
     record_type = source.get("apiso_Type_s")
     resources = extract_resources(item_payload)
     layer_title = title if isinstance(title, str) else None
-    ogc = [r for r in resources if not parse_arcgis_url(r["url"])]
+    ogc = [r for r in resources if r["type"] in {"WMS", "WMTS"}]
     rows = list_layers(str(item_id), ogc, timeout=timeout, title=layer_title)
     if not _map_candidates(rows):
         rest = [r for r in resources if parse_arcgis_url(r["url"])]

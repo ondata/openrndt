@@ -1125,6 +1125,8 @@ def _ag_resources(*urls):
         ("http://a.it/x/rest/services/y/imageserver?f=json", ("http://a.it/x/rest/services/y/ImageServer", "ImageServer", None)),
         (f"{AG}/WMSServer?request=GetCapabilities", None),
         (f"{AG}/WMTS", None),
+        (f"{AG}?SERVICE=WMTS&REQUEST=GetCapabilities", None),
+        (f"{AG}?service=wms", None),
         ("https://a.it/arcgis/services/y/MapServer", None),
     ],
 )
@@ -1261,6 +1263,21 @@ def test_geolibre_map_url_prefers_wms_and_does_not_read_arcgis():
     }
     assert "~wms~" in geolibre_map_url(payload, timeout=1)
     assert not arcgis.called
+
+
+@respx.mock
+def test_geolibre_map_url_keeps_wmts_on_mapserver_address():
+    # `…/MapServer?SERVICE=WMTS` è un WMTS: resta fra i candidati anche con un WMS nella scheda
+    from unittest.mock import patch
+
+    payload = {
+        "_id": "r:1",
+        "_source": {"title": "AGEA"},
+        "links": [{"dctype": "WMS", "href": "https://w.test/wms"}, {"dctype": "WMTS", "href": f"{AG}?SERVICE=WMTS"}],
+    }
+    with patch("openrndt.resources.list_layers", return_value=[]) as listed:
+        geolibre_map_url(payload, timeout=1)
+    assert [r["type"] for r in listed.call_args_list[0].args[1]] == ["WMS", "WMTS"]
 
 
 def test_pick_map_layer_arcgis_layer_named_by_its_own_url():
