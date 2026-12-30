@@ -8,7 +8,7 @@ La CLI produce indirizzi che aprono [GeoLibre web](https://web.geolibre.app) con
 |---|---|---|---|
 | la scheda nel pannello, con i servizi WMS/WFS pronti da aggiungere | `geolibre_url` in `search` (JSON, `compact`, `csv`, profili `gis`/`qgis`), `get` e nelle proprietà di `footprints`; non in `--format table` | dalla 3.5.0 | qualunque |
 | la scheda con il suo layer già sulla mappa, scelto dalla CLI | `geolibre_map_url` di `get` (subito dopo `geolibre_url`); `null` se la CLI non ne trova uno in quella scheda (vedi sotto) | dalla 3.12.0 | WMS dalla 0.3.5, WMTS dalla 0.5.0 |
-| la scheda con un layer WMS o WMTS già sulla mappa, a scelta | `resources <id> --layers`: un `geolibre_url` per layer in `layers[]` | WMS dalla 3.6.0, WMTS dalla 3.12.0 | WMS dalla 0.3.5 (dalla 0.3.8 la mappa si apre sui layer), WMTS dalla 0.5.0 |
+| la scheda con un layer WMS, WMTS o ArcGIS REST già sulla mappa, a scelta | `resources <id> --layers`: un `geolibre_url` per layer in `layers[]` | WMS dalla 3.6.0, WMTS dalla 3.12.0, ArcGIS dalla 3.17.0 | WMS e ArcGIS dalla 0.3.5 (dalla 0.3.8 la mappa si apre sui layer), WMTS dalla 0.5.0 |
 | la stessa ricerca di `search`, con i footprint sulla mappa | `search … --geolibre-link` stampa solo l'indirizzo; con `--format json` l'oggetto `geolibre_search` (`url`, `untranslated`, `notes`) sta accanto a `total` | dalla 3.8.0; `--ipa` e enti con la virgola dalla 3.10.0 | dalla 0.3.8; `rndtIpa` dalla 0.3.11 |
 
 Per sapere se la CLI installata ha il terzo: `openrndt search --help | grep geolibre-link`.
@@ -27,11 +27,11 @@ Un `geolibre_url` di layer `null` ha una `note` che dice perché: nessun CRS che
 openrndt get agea:OI:ORTOIMMAGINI:m004 | jq -r .geolibre_map_url
 ```
 
-`geolibre_map_url` è più severo di `--layers`: tiene solo i WMTS con CORS sulle tile e i WMS https con CORS offerti in EPSG:3857, perché il link apre la mappa in Web Mercator. Un WMS che dichiara solo un sistema nazionale vale se una GetMap di prova in EPSG:3857 dice che il server lo disegna lo stesso (succede spesso: ArcGIS e GeoServer riproiettano); in `--layers` lo segnala la nota «EPSG:3857 non dichiarato, ma il server lo disegna». GeoLibre 3.5 sa disegnare la mappa in altri sistemi (anche UTM), ma va impostato a mano in Settings, e i WMTS lì non si vedono.
+`geolibre_map_url` è più severo di `--layers`: tiene solo i WMTS con CORS sulle tile e i WMS https con CORS offerti in EPSG:3857, perché il link apre la mappa in Web Mercator; se non ce ne sono, i layer immagine dei servizi ArcGIS REST (dalla 3.17.0). Un WMS che dichiara solo un sistema nazionale vale se una GetMap di prova in EPSG:3857 dice che il server lo disegna lo stesso (succede spesso: ArcGIS e GeoServer riproiettano); in `--layers` lo segnala la nota «EPSG:3857 non dichiarato, ma il server lo disegna». GeoLibre 3.5 sa disegnare la mappa in altri sistemi (anche UTM), ma va impostato a mano in Settings, e i WMTS lì non si vedono.
 
 ## Quando `geolibre_map_url` è `null`
 
-Vuol dire che la CLI non ha trovato in *quella scheda* un layer da mettere sulla mappa. Le cause sono diverse: la scheda non ha servizi, ha solo un servizio ArcGIS REST (che la CLI non legge ancora, ondata/openrndt#33), il servizio non risponde o non ha CORS, oppure è una scheda di servizio con più layer e la CLI non sceglie. Spesso il servizio di un dataset ha una scheda sua, e il link sta lì.
+Vuol dire che la CLI non ha trovato in *quella scheda* un layer da mettere sulla mappa. Le cause sono diverse: la scheda non ha servizi, ha solo un ArcGIS FeatureServer (elementi, non immagini) o, con una CLI precedente alla 3.17.0, un qualsiasi ArcGIS REST, il servizio non risponde o non ha CORS, oppure è una scheda di servizio con più layer e la CLI non sceglie. Spesso il servizio di un dataset ha una scheda sua, e il link sta lì.
 
 1. **Guarda la scheda stessa**: `resources <id> --layers`. Se dei layer hanno un `geolibre_url`, il link c'è: passa al punto 4.
 2. **Cerca il servizio che dichiara di servire quel dataset**, con la parte dell'id dopo i due punti:

@@ -51,7 +51,7 @@ Il modulo del sito non ha un campo per queste ricerche, ma il suo campo di testo
 | Cercare per regione o comune | `openrndt discover --what ipa --match "comune di firenze"`, poi `openrndt search --ipa c_d612`; per area `openrndt search --q AmbitoTerritoriale_s:Locale --bbox 11.2,44.4,11.5,44.6` | A un agente basta nominare il territorio: trova il codice dell'ente o le coordinate e combina i filtri. Restringere all'ambito locale toglie le schede che coprono l'area solo perché dichiarano un riquadro più grande: nell'esempio, 61 contro 2.870. |
 | Esplorare un gruppo di temi | `openrndt discover --what inspire_themes`, poi `openrndt search --inspire-cluster mare-atmosfera` | I 9 gruppi con i loro 34 temi in un albero consultabile offline, e un solo filtro per tutto il gruppo. |
 | Sapere se i link di una scheda funzionano | `openrndt resources <id>` | Controlla in un colpo servizi e download, anche di più schede insieme. |
-| Vedere i layer di un WMS o WMTS | `openrndt resources <id> --layers` | L'elenco dei layer come dati, ognuno con il link che lo apre sulla mappa in GeoLibre web, e per i WMS l'esito di una mappa di prova: il layer si disegna o il server risponde con un errore. |
+| Vedere i layer di un WMS, WMTS o ArcGIS REST | `openrndt resources <id> --layers` | L'elenco dei layer come dati, ognuno con il link che lo apre sulla mappa in GeoLibre web, e per WMS e ArcGIS l'esito di una mappa di prova: il layer si disegna o il server risponde con un errore. |
 | Automatizzare | [libreria Python](#uso-come-libreria-python) e [skill per agenti AI](#per-agenti-ai) | Le stesse ricerche in uno script o guidate da un agente, con output strutturato e comandi ripetibili. |
 
 ## Agent quickstart
@@ -158,10 +158,10 @@ openrndt get age:D_E973_MARSAGLIA --raw
 # Estrai e verifica endpoint WMS/WFS/download di un metadato
 openrndt resources age:D_E973_MARSAGLIA
 
-# Layer di ogni WMS e WMTS, ognuno con un geolibre_url che lo apre già sulla mappa
+# Layer di ogni WMS, WMTS e ArcGIS REST, ognuno con un geolibre_url che lo apre già sulla mappa
 openrndt resources r_emiro:2022-03-11T113115 --layers
 
-# Una GetMap di prova su ogni layer WMS dei servizi della scheda (default: solo i layer della scheda, e nessuna prova oltre 20 layer per servizio)
+# Una GetMap di prova su ogni layer WMS e ArcGIS dei servizi della scheda (default: solo i layer della scheda, e nessuna prova oltre 20 layer per servizio)
 openrndt resources r_emiro:2022-03-11T113115 --layers --probe all
 
 # Il link a GeoLibre web con il layer della scheda già sulla mappa
@@ -256,7 +256,7 @@ restano intere.
 
 `geolibre_url` apre lo stesso record in [GeoLibre](https://geolibre.app) web, dentro il plugin [openrndt-geolibre](https://github.com/ondata/openrndt-geolibre): `https://web.geolibre.app/?plugin=openrndt-geolibre&rndt=<id>`. Il pannello si apre sulla scheda, con i servizi WMS/WFS pronti da aggiungere alla mappa; a chi non ha il plugin GeoLibre lo propone con «Trust and load». C'è in tutti gli output tranne `--format table`, anche nel JSON di `search` accanto a ogni risultato. Funziona su web.geolibre.app, non ancora in GeoLibre Desktop (la 3.2.0 non legge `?plugin=` per i plugin del registro) né con `layout=viewer` ([opengeos/GeoLibre#2898](https://github.com/opengeos/GeoLibre/issues/2898)).
 
-`get` dà anche `geolibre_map_url`, subito dopo `geolibre_url`: lo stesso record con il suo layer già sulla mappa, quando ce n'è uno che GeoLibre web sa disegnare. Per trovarlo `get` legge le capabilities dei WMS e WMTS della scheda (come `resources --layers`) e sceglie il layer come il plugin: quello nominato da un link della scheda (`LAYERS=`), altrimenti l'unico, altrimenti quello col titolo più vicino a quello della scheda. Valgono i WMTS in griglia Web Mercator le cui tile rispondono con CORS e i WMS https con CORS offerti in EPSG:3857; altrimenti il campo è `null`. Un WMS che dichiara solo un sistema nazionale vale se il server lo disegna lo stesso in EPSG:3857: lo dice una GetMap di prova, come nel plugin (ortofoto 2015 della Lombardia, solo EPSG:32632 dichiarato). `--no-map-link` salta queste chiamate di rete. I link WMTS richiedono il plugin 0.5.0, nel registro dal 2026-11-01. `get` e `search --id` accettano anche il fileid di una scheda quando è diverso dal suo id nel catalogo (le ortofoto AGEA: `agea:OI:ORTOIMMAGINI:m004` è `agea:OI:DATEVOLO:m001+-++-+2026-09-25+12:42:55`).
+`get` dà anche `geolibre_map_url`, subito dopo `geolibre_url`: lo stesso record con il suo layer già sulla mappa, quando ce n'è uno che GeoLibre web sa disegnare. Per trovarlo `get` legge le capabilities dei WMS e WMTS della scheda (come `resources --layers`) e sceglie il layer come il plugin: quello nominato da un link della scheda (`LAYERS=`), altrimenti l'unico, altrimenti quello col titolo più vicino a quello della scheda. Valgono i WMTS in griglia Web Mercator le cui tile rispondono con CORS e i WMS https con CORS offerti in EPSG:3857; se non ce n'è nessuno, i layer immagine dei servizi ArcGIS REST; altrimenti il campo è `null`. Un WMS che dichiara solo un sistema nazionale vale se il server lo disegna lo stesso in EPSG:3857: lo dice una GetMap di prova, come nel plugin (ortofoto 2015 della Lombardia, solo EPSG:32632 dichiarato). `--no-map-link` salta queste chiamate di rete. I link WMTS richiedono il plugin 0.5.0, nel registro dal 2026-11-01. `get` e `search --id` accettano anche il fileid di una scheda quando è diverso dal suo id nel catalogo (le ortofoto AGEA: `agea:OI:ORTOIMMAGINI:m004` è `agea:OI:DATEVOLO:m001+-++-+2026-09-25+12:42:55`).
 
 `--geolibre-link` dà invece l'indirizzo che apre l'intera ricerca nel plugin, con i footprint sulla mappa (plugin 0.3.8 o successivo):
 

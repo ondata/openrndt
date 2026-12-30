@@ -4,6 +4,16 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Unreleased]
+
+Ora puoi vedere sulla mappa anche i dati pubblicati con ArcGIS, il programma usato da molte regioni e agenzie ambientali. Prima, se una scheda aveva solo un servizio di questo tipo, l'elenco dei layer restava vuoto e il link alla mappa mancava, come per gli alberi monumentali della Lombardia. Ora l'elenco c'è, ogni layer che si può mostrare ha il suo link, e per gli altri viene detto il motivo.
+
+### Added
+
+- **`resources --layers` legge i servizi ArcGIS REST** (issue #33): MapServer, ImageServer e FeatureServer, `kind` `arcgis`, `name` l'id del layer. Il link c'è se il servizio dà immagini, ha il CORS e un'immagine di prova in EPSG:3857 arriva; un FeatureServer dà elementi e non immagini, quindi niente link. `--probe` vale anche per questi layer.
+- **`get`**: `geolibre_map_url` usa i servizi ArcGIS REST quando la scheda non ha un WMS o un WMTS da mettere sulla mappa. I link già dati non cambiano.
+- **Libreria**: `parse_arcgis_url`, `parse_arcgis_service`, `arcgis_check_url`.
+
 ## [3.16.0] - 2026-12-30
 
 Ora puoi sapere se i layer di un servizio di mappe si vedono davvero. Un servizio può rispondere ed elencare i suoi layer, e poi non disegnarne nessuno: chiedendo l'elenco dei layer di una scheda, per ciascuno arriva anche l'esito di una piccola mappa di prova, con il messaggio d'errore del server quando non la disegna. Di default si prova solo il layer della scheda; su richiesta tutti i layer del servizio, utile per dire a un ente quali non funzionano. Se i layer da provare sono più di 20 la prova non parte da sola: ti viene detto quanti sono e scegli tu.

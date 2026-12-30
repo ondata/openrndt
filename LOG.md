@@ -1,5 +1,13 @@
 # LOG
 
+## 2026-12-30 (#33: layer ArcGIS REST)
+
+- `resources --layers` e `geolibre_map_url` leggono MapServer, ImageServer e FeatureServer da `?f=json`. ArcGIS conta in `get` solo se WMS e WMTS non danno candidati: i link di prima restano uguali.
+- Il link nomina il layer, non il servizio: se due servizi ArcGIS della scheda che disegnano hanno lo stesso id, nessun link (2 schede su 240 hanno due servizi).
+- Il CORS va chiesto con `Origin`: senza, 9 servizi su 41 sembravano averlo; con, tutti i 36 MapServer letti.
+- `export` accetta `bboxSR` diverso da `imageSR`: il centro della prova viene dal riquadro del servizio nel suo sistema, senza riproiettare.
+- Dal vivo, 15 schede solo ArcGIS: 10 con link, 4 FeatureServer, 1 server sparito dal DNS.
+
 ## 2026-12-30 (skill: dal dataset al servizio collegato)
 
 - `geolibre_map_url: null` non vuol dire «nessun layer disegnabile»: skill e help corretti, con la procedura per arrivare alla scheda del servizio.

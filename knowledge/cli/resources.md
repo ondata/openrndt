@@ -14,12 +14,12 @@ Recupera il metadato con [get](/cli/get.md), estrae le risorse fruibili dai camp
 |---------|-------------|
 | `ITEM_ID` (argomento) | ID del metadato (es. `age:D_E973_MARSAGLIA`). |
 | `--check/--no-check` | Verifica (default `--check`) o salta (`--no-check`) il test HTTP degli endpoint estratti. |
-| `--layers` | Legge le GetCapabilities di ogni WMS e WMTS e aggiunge `layers`: un elemento per layer con nome, con `geolibre_url` che apre GeoLibre web con quel layer già sulla mappa. Sostituisce `--check` (le capabilities dicono già se il servizio risponde). In `table`/`csv` le righe sono i layer. |
-| `--probe record\|all\|none` | Solo con `--layers`: GetMap di prova sui layer WMS, esito in `getmap` e `getmap_error`. `record` prova i layer della scheda (senza `--probe` vale `record`, ma si ferma oltre 20 layer per servizio), `all` tutti i layer dei suoi servizi, `none` nessuno. Senza `--layers` o con un altro valore: exit 2. |
+| `--layers` | Legge le GetCapabilities di ogni WMS e WMTS e la descrizione di ogni ArcGIS REST e aggiunge `layers`: un elemento per layer con nome, con `geolibre_url` che apre GeoLibre web con quel layer già sulla mappa. Sostituisce `--check` (le capabilities dicono già se il servizio risponde). In `table`/`csv` le righe sono i layer. |
+| `--probe record\|all\|none` | Solo con `--layers`: GetMap di prova sui layer WMS e ArcGIS, esito in `getmap` e `getmap_error`. `record` prova i layer della scheda (senza `--probe` vale `record`, ma si ferma oltre 20 layer per servizio), `all` tutti i layer dei suoi servizi, `none` nessuno. Senza `--layers` o con un altro valore: exit 2. |
 
 # Layer (`--layers`)
 
-Ogni elemento di `layers` ha `service` (base del servizio), `kind` (`wms` o `wmts`), `name`, `title`, `crs`, `tile_url` (solo WMTS), `cors`, `geolibre_url`, `note`, `error`, `getmap`, `getmap_error` (vedi sotto). Il link usa `rndtLayer=<id>~wms~<nome>` del plugin openrndt-geolibre (dalla 0.3.5, issue #30) o `~wmts~<nome>` (dalla 0.5.0, CLI 3.12.0). Le regole ricalcano quelle del plugin, perché un link che il plugin non sa seguire fallirebbe senza avvisi:
+Ogni elemento di `layers` ha `service` (base del servizio), `kind` (`wms`, `wmts` o `arcgis`), `name`, `title`, `crs`, `tile_url` (solo WMTS), `cors`, `geolibre_url`, `note`, `error`, `getmap`, `getmap_error` (vedi sotto). Il link usa `rndtLayer=<id>~wms~<nome>` del plugin openrndt-geolibre (dalla 0.3.5, issue #30) o `~wmts~<nome>` (dalla 0.5.0, CLI 3.12.0). Le regole ricalcano quelle del plugin, perché un link che il plugin non sa seguire fallirebbe senza avvisi:
 
 - Un servizio per base URL, nell'ordine della scheda: si tolgono solo i parametri di operazione (`SERVICE`, `REQUEST`, `LAYERS`, …), `?map=` di MapServer resta, e `http`/`https` dello stesso indirizzo contano una volta.
 - `crs` è il sistema in cui GeoLibre web chiederebbe il layer: EPSG:3857 se c'è, altrimenti uno geografico (4326, 4258, 6706, CRS:84 solo in 1.3.0), altrimenti il primo `EPSG:n`. Senza nessuno di questi `geolibre_url` è `null`, con una nota. Se un layer del servizio non dichiara EPSG:3857, una GetMap di prova in EPSG:3857 (64x64 px, 4 km al centro della bbox del primo layer non di gruppo, `Origin: https://web.geolibre.app`) dice se il server lo disegna lo stesso, come `prepareWms` del plugin: se risponde con un'immagine 64x64 e CORS, tutti i layer del servizio hanno `crs` EPSG:3857 e la nota «EPSG:3857 non dichiarato, ma il server lo disegna». Succede spesso: ArcGIS della Lombardia (solo 32632), della Sicilia (solo 25833), di ARPA Piemonte, GeoServer della Bassa Romagna (solo 25832), 2026-11-02. L'immagine fissa 500x500 del catasto AdE non vale.
@@ -33,18 +33,29 @@ Ogni elemento di `layers` ha `service` (base del servizio), `kind` (`wms` o `wmt
 - Un servizio è WMTS se lo dice l'URL (`/wmts` nel path o `SERVICE=WMTS`), anche quando la scheda dichiara altro: le ortofoto AGEA hanno `url_type_s` «ImageServer» su `…/ImageServer/WMTS?`.
 - WMTS (porting di `src/rndt/wmts.ts` del plugin 0.5.0): GeoLibre web disegna solo un template `{z}/{x}/{y}`, quindi solo una griglia Web Mercator (EPSG:3857, 900913, 102100) con tile da 256 px, angolo -20037508,34, scale 559082264,03/2^z e id delle matrici «prefisso + zoom» (`0`, `EPSG:900913:0`). Prima `GoogleMapsCompatible`. Id con lo zero davanti (`00`, `01`, MapProxy di Bolzano) o con nomi danno la nota «livelli che GeoLibre non sa indirizzare»; un layer solo in sistemi nazionali dà la nota con i sistemi offerti. `tile_url` è il template RESTful (`ResourceURL`) o, se manca, il GetTile KVP; un indirizzo dichiarato in `http://` sullo stesso host delle capabilities lette in https torna https (GeoWebCache del Veneto).
 - WMTS e CORS: le tile le scarica il browser, quindi per ogni servizio si scarica una tile di prova (del layer voluto o del primo disegnabile) con `Origin: https://web.geolibre.app`. `cors` `true` → link; `false` → nota «senza CORS»; `null` → la tile non risponde, con la causa nella nota.
-- ArcGIS REST (`~arcgis~`) non è ancora coperto (#33).
+- ArcGIS REST (`~arcgis~`, #33): vedi sotto.
+
+# ArcGIS REST (issue #33)
+
+I servizi `…/rest/services/…/MapServer`, `ImageServer` e `FeatureServer` si riconoscono dall'URL, non dal tipo dichiarato; `…/MapServer/3` è il servizio più il layer 3, `…/MapServer/WMSServer` e `…/WMTS` restano servizi OGC. Si legge `?f=json` con `Origin: https://web.geolibre.app`, https prima di http. Senza `Origin` molti server ArcGIS non mandano l'intestazione CORS, pur avendola.
+
+- `kind` è `arcgis`, `name` l'id numerico del layer (è quello che va nel link), `title` il suo nome. I gruppi restano fuori. Un ImageServer è un solo layer, `0`.
+- Il `geolibre_url` c'è se il servizio dà immagini, ha il CORS e un'immagine di prova in EPSG:3857 (un layer, 64x64 px) torna con il CORS. Altrimenti `note` dice perché. Un FeatureServer dà elementi e non immagini: nessun link.
+- Il link porta scheda, tipo e nome del layer, non l'indirizzo del servizio, e il plugin apre il primo servizio che ha quel nome. Se due servizi ArcGIS della scheda che disegnano hanno lo stesso id, nessuno dei due ha il link. È raro: 2 schede su 240 hanno due servizi.
+- ArcGIS risponde ai suoi errori con HTTP 200 e un JSON: finiscono in `error` («errore ArcGIS 499» è un servizio che chiede un accesso).
+
+Misure del 2026-12-30: 1.583 schede hanno un indirizzo ArcGIS REST; in un campione di 240, 97 hanno solo quello. Tutti i 36 MapServer letti hanno il CORS e disegnano in EPSG:3857. Su 15 schede solo ArcGIS, 10 hanno i link, 4 hanno solo FeatureServer e 1 un server che non esiste più.
 
 # GetMap di prova (`--probe`, issue #31)
 
-Le capabilities dicono che un servizio risponde, non che disegna i suoi layer. Con `--layers`, per ogni layer WMS provato parte una GetMap da 64x64 px al centro della bbox del layer, senza `Origin` (è un controllo di salute, non di GeoLibre). L'esito va in `getmap`:
+Le capabilities dicono che un servizio risponde, non che disegna i suoi layer. Con `--layers`, per ogni layer WMS provato parte una GetMap da 64x64 px al centro della bbox del layer (per ArcGIS un `export` al centro del servizio), senza `Origin` (è un controllo di salute, non di GeoLibre). L'esito va in `getmap`:
 
 - `ok`: torna un'immagine, anche vuota. Una tile vuota non è un errore.
 - `server-error`: torna un'eccezione OGC (`getmap_error` ne riporta il testo, fino a 300 caratteri), un HTTP >= 400, una risposta vuota o un contenuto che non è un'immagine.
 - `no-response`: timeout o errore di rete (`getmap_error` è il tipo di errore).
 - `null`: layer non provato. Con `getmap_error` valorizzato, il motivo: il server ha rifiutato CRS o formato della richiesta di prova (`InvalidCRS`, `InvalidSRS`, `InvalidFormat`), oppure, con `record`, nessun layer del servizio corrisponde alla scheda, oppure i layer da provare sono troppi (sotto).
 
-Quali layer prova `record`: quelli nominati negli URL della scheda (`LAYERS=`…); altrimenti, per una scheda di tipo `service`, tutti; altrimenti l'unico layer non di gruppo; altrimenti quello col titolo più vicino a quello della scheda. La scheda di servizio prova tutto perché il titolo inganna: «Ortofoto a colori alluvione Messina - Ottobre 2009» ha 6 parole in comune con il layer delle date di volo e 3 con quello dell'ortofoto.
+Quali layer prova `record`: quelli nominati negli URL della scheda (`LAYERS=`…, `/MapServer/3`); altrimenti, per una scheda di tipo `service`, tutti; altrimenti l'unico layer non di gruppo; altrimenti quello col titolo più vicino a quello della scheda. La scheda di servizio prova tutto perché il titolo inganna: «Ortofoto a colori alluvione Messina - Ottobre 2009» ha 6 parole in comune con il layer delle date di volo e 3 con quello dell'ortofoto.
 
 Le prove sono in sequenza, e su un servizio con centinaia di layer durano a lungo. Per questo, senza `--probe`, un servizio con più di 20 layer da provare non viene provato: `getmap` resta `null`, `getmap_error` e un avviso su stderr dicono quanti sono. `--probe record` (o `all`) li prova tutti, `--probe none` toglie l'avviso. Nessuna domanda interattiva, che bloccherebbe script e agenti. La soglia viene da un campione di schede di servizio (2026-12-30): dei 55 servizi WMS con capabilities leggibili, su 80 provati, 41 hanno al massimo 20 layer, 9 più di 50, uno 1.129.
 

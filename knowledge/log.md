@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Update**: [cli/resources.md](/cli/resources.md), [cli/get.md](/cli/get.md), [library/python-api.md](/library/python-api.md) — layer ArcGIS REST, regole del link, misure (issue #33).
 * **Update**: [cli/get.md](/cli/get.md) — cosa vuol dire `geolibre_map_url` `null`, e la scheda del servizio collegato via `apiso_OperatesOn_s`.
 * **Update**: [cli/resources.md](/cli/resources.md), [library/python-api.md](/library/python-api.md) — senza `--probe`, oltre 20 layer per servizio nessuna prova e avviso; `probe_limit` in `list_layers`.
 
