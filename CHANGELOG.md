@@ -15,7 +15,7 @@ Ora puoi sapere se i layer di un servizio di mappe si vedono davvero. Un servizi
 
 ### Changed
 
-- **Vocabolario dei codici IPA** rigenerato: quattro enti nuovi con schede nel catalogo (Provincia di Rimini, Comuni di Pontassieve, Pelago e Rufina), anagrafica IPA aggiornata.
+- **Vocabolario dei codici IPA** rigenerato: cinque enti nuovi con schede nel catalogo (Provincia di Rimini, Comuni di Pontassieve, Pelago e Rufina, INGV), anagrafica IPA aggiornata.
 
 ### Fixed
 
