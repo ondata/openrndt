@@ -51,7 +51,10 @@ openrndt --format compact search --q frane --open --num 30
 - `url` è il permalink della scheda sul portale: usalo per citare la fonte.
 - `geolibre_url` apre lo stesso record in GeoLibre web, nel plugin openrndt-geolibre (solo web.geolibre.app, non Desktop 3.2.0 né `layout=viewer`). C'è anche nel JSON di `search`, accanto a ogni risultato. Con `--format json`, `search` porta anche l'oggetto `geolibre_search` accanto a `total`: il link alla ricerca intera, con i filtri non tradotti (vedi [`browser-links.md`](./browser-links.md)).
 - In `--format table` `url` e `geolibre_url` non vengono stampate, `open` esce come `sì`/`no` e
-  `license` è troncata a 60 caratteri; in `csv` e `compact` i valori sono interi.
+  `license` è troncata a 60 caratteri; in `csv` e `compact` i valori sono interi. Dalla 3.19.0
+  `search` mette ogni scheda su una riga con l'id intero: `title`, `org` e `license` finiscono con `…`,
+  `updated` è senza ora, `author` e `bbox` non ci sono. In un terminale stretto escono anche
+  `license`, `org` e `updated`, e la didascalia lo dice. I profili `gis` e `qgis` non cambiano.
 - `get --format compact` (come `csv`) è rifiutato: il dettaglio non è tabellare.
 
 ## Esempi

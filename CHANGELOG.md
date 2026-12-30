@@ -4,6 +4,14 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Unreleased]
+
+La tabella dei risultati ora si legge e si usa. Ogni scheda sta su una riga e il suo identificativo è sempre intero, quindi si può copiare per aprirla: prima finiva spezzato su più righe, e quindici schede ne occupavano più di cento.
+
+### Changed
+
+- **`search --format table`** (issue #61): una riga per scheda, `id` mai spezzato. `title`, `org` e `license` si accorciano con `…`, `updated` è senza ora, `author` e `bbox` non ci sono più. Se il terminale è stretto escono `license`, `org` e `updated`, e la tabella dice quali. `csv`, `compact`, JSON e i profili `gis` e `qgis` non cambiano.
+
 ## [3.18.0] - 2026-12-30
 
 Ora puoi cercare solo i dati aperti, aggiungendo `--open` a qualsiasi ricerca. La regola è quella che AgID ha scritto nella pagina ufficiale a novembre: una scheda è open data se l'ente lo ha dichiarato nel campo apposito. Oggi sono 16.885 schede su 24.089. Il filtro passa anche nel link che apre la ricerca sulla mappa.

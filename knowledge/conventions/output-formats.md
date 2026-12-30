@@ -13,8 +13,8 @@ Il formato si sceglie con l'opzione globale `--format`/`-F`, **prima** del coman
 | Formato | Descrizione | Per chi |
 |---------|-------------|---------|
 | `json` (default) | Payload completo, indentato, `ensure_ascii=False`. | Parsing, agenti, `jq`. |
-| `table` | Tabella rich con colonne ad alto segnale (per search: id, title, updated, org, author, open, license, bbox). | Umani a terminale. |
-| `csv` | Stesse colonne della table, per fogli di calcolo. Vuoto se 0 righe. | Analisi dati. |
+| `table` | Tabella rich con colonne ad alto segnale (per search: id, title, updated, org, open, license, una riga per scheda). | Umani a terminale. |
+| `csv` | Tutte le colonne, anche author, bbox, url e geolibre_url, per fogli di calcolo. Vuoto se 0 righe. | Analisi dati. |
 | `compact` | NDJSON: una riga JSON per record con `id`, `title`, `org`, `type`, `category`, `updated`, `indexed`, `open`, `license`, `url`, `resources`. **Solo per search.** | Agenti: scremare molti risultati a basso costo di token prima del [get](/cli/get.md). |
 
 # Regole

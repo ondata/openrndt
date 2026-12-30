@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (#61: tabella leggibile)
+
+- `search --format table`: una riga per scheda, id mai spezzato. 15 schede a 130 colonne passano da 136 a 21 righe. Via `author` e `bbox`, date senza ora; in un terminale stretto escono `license`, `org`, `updated`, con avviso. `csv`, `compact`, JSON e profili invariati.
+
 ## 2026-12-30 (data della pagina API)
 
 - `scripts/verifica_segnalazioni.py` avvisa se la pagina ufficiale delle API non è più quella del 6 novembre 2026: quella modifica era stata vista solo il 30 dicembre.

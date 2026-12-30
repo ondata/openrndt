@@ -250,9 +250,11 @@ contiene il solo marcatore `opendata`). `license` prende la licenza da
 le ortofoto AGEA e il DUSAF lombardo hanno `open: false` e `license` CC BY 4.0.
 Il valore non è normalizzato: può essere `CC BY 4.0`, un URL o un intero
 paragrafo di disclaimer. `url` è il permalink della scheda sul portale, da
-mettere in nota quando si cita la fonte. In `--format table` `url` non viene
-stampata, `open` esce come sì/no e `license` è troncata: in `csv` e `compact`
-restano intere.
+mettere in nota quando si cita la fonte. In `--format table` ogni
+scheda sta su una riga con l'id intero: titolo, ente e licenza sono accorciati,
+`open` esce come sì/no, e `url`, autore e coordinate non ci sono. In un terminale
+stretto escono altre colonne, e la tabella lo dice. In `csv` e `compact` i valori
+restano interi.
 
 `geolibre_url` apre lo stesso record in [GeoLibre](https://geolibre.app) web, dentro il plugin [openrndt-geolibre](https://github.com/ondata/openrndt-geolibre): `https://web.geolibre.app/?plugin=openrndt-geolibre&rndt=<id>`. Il pannello si apre sulla scheda, con i servizi WMS/WFS pronti da aggiungere alla mappa; a chi non ha il plugin GeoLibre lo propone con «Trust and load». C'è in tutti gli output tranne `--format table`, anche nel JSON di `search` accanto a ogni risultato. Funziona su web.geolibre.app, non ancora in GeoLibre Desktop (la 3.2.0 non legge `?plugin=` per i plugin del registro) né con `layout=viewer` ([opengeos/GeoLibre#2898](https://github.com/opengeos/GeoLibre/issues/2898)).
 
