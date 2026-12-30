@@ -9,6 +9,12 @@
 - **#9 risolta a monte**, riprovata nell'interfaccia della Ricerca Dettagliata: 115 risultati con «Considera valori vuoti», 16 senza (a luglio 0 e 15). Aggiornati `known-issues.md` (punto 1 delle segnalazioni) e `advanced-search-form.md`.
 - **#4, #5 e #8 chiuse come «not planned»**: difetti ancora presenti, riverificati oggi, già segnalati ad AgID (punti 2, 3 e 6) e non correggibili qui. Lo stato resta nella tabella di `known-issues.md`.
 
+## 2026-11-26 (#31: GetMap di prova per layer WMS)
+
+- `resources --layers --probe record|all|none`: una GetMap 64x64 per layer WMS, esito in `getmap`/`getmap_error`. Default `record`: i layer della scheda (tutti per una scheda `service`, perché per titolo vincerebbe il layer sbagliato a Messina).
+- La scala della prova sta dentro `Min/MaxScaleDenominator`: l'ortofoto di Messina ha massimo 1:100.000, e la sonda da 4 km (circa 1:223.000) dà un PNG vuoto anche quando il layer è rotto. Stesso punto cieco nel plugin (openrndt-geolibre#45).
+- Messina dal vivo: il 2026-10-09 ogni tile z14 dava `msShapefileOpen()`; oggi 72 tile z14 su 72 sono PNG, l'eccezione resta solo su richieste di proporzioni deformate. I test usano le risposte di ottobre.
+
 ## 2026-11-10 (README: badge DeepWiki)
 
 - `deepwiki.com/badge.svg` risponde 429 con la pagina «Vercel Security Checkpoint» e su GitHub restava il solo testo: ora badge statico shields.io, stesso link.

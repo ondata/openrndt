@@ -418,11 +418,25 @@ def _strip_doctype(xml: bytes) -> bytes:
     return re.sub(rb"<!DOCTYPE[^[>]*(\[[\s\S]*?\])?\s*>", b"", xml, count=1, flags=re.IGNORECASE)
 
 
+_PIXEL_M = 0.00028  # pixel standard OGC per i denominatori di scala
+
+
+def _positive(value: str) -> float | None:
+    try:
+        number = float(value)
+    except ValueError:
+        return None
+    return number if math.isfinite(number) and number > 0 else None
+
+
 def parse_wms_capabilities(xml: str | bytes) -> dict[str, Any]:
     """Versione e layer con nome di un documento GetCapabilities WMS.
 
     Ogni layer: ``name``, ``title``, ``crs`` (propri ed ereditati), ``bbox``
-    in gradi (``[ovest, sud, est, nord]`` o ``None``), ``group``. Solleva
+    in gradi (``[ovest, sud, est, nord]`` o ``None``), ``group``,
+    ``min_scale`` e ``max_scale`` (denominatori di scala entro cui il server
+    lo disegna, propri o ereditati; da ``ScaleHint`` in WMS 1.1.1; ``None``
+    se non dichiarati). Solleva
     ``ValueError`` su XML non valido o su un'eccezione OGC.
     """
     # In byte il parser legge l'encoding dalla dichiarazione XML: molti server
@@ -462,22 +476,41 @@ def parse_wms_capabilities(xml: str | bytes) -> dict[str, Any]:
         except ValueError:
             return None
 
-    def walk(layer: ET.Element, crs: list[str], bbox: list[float] | None) -> None:
+    def scales_of(layer: ET.Element) -> tuple[float | None, float | None] | None:
+        """Limiti di scala propri del layer, ``None`` se non ne dichiara."""
+        lo, hi = _child(layer, "MinScaleDenominator"), _child(layer, "MaxScaleDenominator")
+        if lo is not None or hi is not None:
+            return _positive(_text(lo)), _positive(_text(hi))
+        hint = _child(layer, "ScaleHint")
+        if hint is not None:
+            # WMS 1.1.1: diagonale del pixel a terra, in metri.
+            lo_m, hi_m = _positive(hint.get("min", "")), _positive(hint.get("max", ""))
+            factor = math.sqrt(2) * _PIXEL_M
+            return (lo_m / factor if lo_m else None), (hi_m / factor if hi_m else None)
+        return None
+
+    def walk(
+        layer: ET.Element, crs: list[str], bbox: list[float] | None, scales: tuple[float | None, float | None]
+    ) -> None:
         own = [c for el in _children(layer, "CRS") + _children(layer, "SRS") for c in _text(el).split()]
         crs = list(dict.fromkeys(crs + own))
         bbox = bbox_of(layer) or bbox
+        scales = scales_of(layer) or scales
         children = _children(layer, "Layer")
         name = _text(_child(layer, "Name"))
         if name:
             title = _text(_child(layer, "Title")) or name
-            layers.append({"name": name, "title": title, "crs": crs, "bbox": bbox, "group": bool(children)})
+            layers.append({
+                "name": name, "title": title, "crs": crs, "bbox": bbox, "group": bool(children),
+                "min_scale": scales[0], "max_scale": scales[1],
+            })
         for child in children:
-            walk(child, crs, bbox)
+            walk(child, crs, bbox, scales)
 
     capability = next((el for el in root.iter() if _local(el.tag) == "Capability"), None)
     try:
         for top in _children(capability, "Layer") if capability is not None else []:
-            walk(top, [], None)
+            walk(top, [], None, (None, None))
     except RecursionError as exc:
         raise ValueError("Layer annidati troppo in profondità.") from exc
     return {"version": root.get("version") or "1.3.0", "layers": layers}
@@ -639,6 +672,120 @@ def best_matching_layer(title: str, layers: list[dict[str, Any]]) -> str | None:
     return best
 
 
+# --- GetMap di controllo per layer (issue #31) --------------------------------
+
+_DEFAULT_CHECK_SCALE = 25000.0
+_METERS_PER_DEGREE = 2 * math.pi * 6378137 / 360
+# Eccezioni che dicono che il server rifiuta la richiesta di prova, non che il layer è rotto.
+_UNTESTED_CODES = {"InvalidCRS", "InvalidSRS", "InvalidFormat"}
+
+
+def check_scale(min_scale: float | None, max_scale: float | None) -> float:
+    """Denominatore di scala dentro i limiti del layer: fuori scala il server dà un'immagine vuota anche se è rotto."""
+    if min_scale and max_scale:
+        return math.sqrt(min_scale * max_scale)
+    if max_scale:
+        return max_scale / 2
+    if min_scale:
+        return min_scale * 2
+    return _DEFAULT_CHECK_SCALE
+
+
+def wms_getmap_check_url(base: str, version: str, layer: dict[str, Any]) -> str:
+    """GetMap di controllo: 64x64 px al centro del bbox del layer, a una scala che il layer disegna.
+
+    In EPSG:3857 se il layer lo dichiara o non dichiara un CRS geografico,
+    altrimenti nel CRS geografico (in WMS 1.3.0 gli EPSG geografici vanno in
+    ordine latitudine, longitudine). Il punto viene da :func:`check_scale`.
+    """
+    w, s, e, n = layer.get("bbox") or [12, 41.5, 13, 42.5]
+    lon = (w + e) / 2
+    lat = max(-85.0, min(85.0, (s + n) / 2))
+    v13 = version.startswith("1.3")
+    span_m = check_scale(layer.get("min_scale"), layer.get("max_scale")) * _PIXEL_M * PROBE_TILE_SIZE
+    crs = wms_layer_crs(layer, version)
+    if crs is not None and crs != "EPSG:3857" and crs in _GEOGRAPHIC_CRS:
+        half = span_m / _METERS_PER_DEGREE / 2
+        box: tuple[float, ...] = (lon - half, lat - half, lon + half, lat + half)
+        if v13 and crs != "CRS:84":
+            box = (lat - half, lon - half, lat + half, lon + half)
+        digits = 7
+    else:
+        crs = "EPSG:3857"
+        x = lon * _WORLD / 180
+        y = math.log(math.tan(math.radians(90 + lat) / 2)) / (math.pi / 180) * (_WORLD / 180)
+        half = span_m / 2
+        box = (x - half, y - half, x + half, y + half)
+        digits = 2
+    params = [
+        ("SERVICE", "WMS"),
+        ("VERSION", "1.3.0" if v13 else "1.1.1"),
+        ("REQUEST", "GetMap"),
+        ("LAYERS", layer["name"]),
+        ("STYLES", ""),
+        ("CRS" if v13 else "SRS", crs),
+        ("BBOX", ",".join(f"{v:.{digits}f}" for v in box)),
+        ("WIDTH", str(PROBE_TILE_SIZE)),
+        ("HEIGHT", str(PROBE_TILE_SIZE)),
+        ("FORMAT", "image/png"),
+        ("TRANSPARENT", "true"),
+    ]
+    return f"{base}{'&' if urlparse(base).query else '?'}{urlencode(params, safe='/:,')}"
+
+
+def probe_wms_layer(url: str, timeout: float | None = None) -> tuple[str | None, str | None]:
+    """Esito di una GetMap: ``(stato, messaggio)``.
+
+    Stato ``ok`` se torna un'immagine (anche vuota: una tile vuota non è un
+    errore), ``server-error`` se torna un'eccezione OGC (messaggio: il suo
+    testo), un HTTP >= 400 o un contenuto che non è un'immagine,
+    ``no-response`` per timeout ed errori di rete, ``None`` se il server
+    rifiuta CRS o formato della richiesta di prova (layer non provato).
+    """
+    if timeout is None:
+        timeout = get_timeout()
+    try:
+        data, headers = _fetch(url, timeout)
+    except httpx.HTTPError as exc:
+        return "no-response", type(exc).__name__
+    except ValueError as exc:
+        return "server-error", str(exc)
+    if _is_image(data):
+        return "ok", None
+    try:
+        root = ET.fromstring(_strip_doctype(data))
+    except ET.ParseError:
+        root = None
+    if root is not None and _local(root.tag) in {"ServiceExceptionReport", "ExceptionReport"}:
+        codes = {el.get("code") or el.get("exceptionCode") for el in root.iter()}
+        message = " ".join("".join(root.itertext()).split())[:300]
+        if codes & _UNTESTED_CODES:
+            return None, f"richiesta di prova rifiutata: {message}"
+        return "server-error", message
+    content_type = headers.get("content-type", "").split(";")[0].strip() or "sconosciuto"
+    if not data:
+        # ArcGIS della Lombardia, ortofoto 2015 (2026-11-26): 200 con 0 byte a ogni GetMap.
+        return "server-error", f"risposta vuota ({content_type})"
+    return "server-error", f"la risposta non è un'immagine ({content_type})"
+
+
+def _record_layers(
+    layers: list[dict[str, Any]], hints: list[str], title: str | None, record_type: str | None
+) -> set[str]:
+    """Nomi dei layer di un servizio WMS che appartengono alla scheda: quelli da provare con ``probe="record"``."""
+    named = {layer["name"] for layer in layers}
+    picked = {h for h in hints if h in named}
+    if picked:
+        return picked
+    if record_type == "service":
+        return named
+    leaves = [layer for layer in layers if not layer["group"]]
+    if len(leaves) == 1:
+        return {leaves[0]["name"]}
+    best = best_matching_layer(title or "", layers)
+    return {best} if best else set()
+
+
 def _services_of(resources: list[dict[str, str]], kind: str) -> list[str]:
     """Un servizio per base URL (lo schema non conta), nell'ordine della scheda; https se dichiarato in entrambi."""
     services: dict[str, str] = {}
@@ -667,6 +814,8 @@ def list_layers(
     *,
     timeout: float | None = None,
     title: str | None = None,
+    probe: str | None = None,
+    record_type: str | None = None,
 ) -> list[dict[str, Any]]:
     """Layer con nome dei servizi WMS e WMTS di una scheda, ognuno con un `geolibre_url`.
 
@@ -684,17 +833,30 @@ def list_layers(
     Un WMS con CORS in cui un layer non dichiara EPSG:3857 riceve una GetMap
     di prova in EPSG:3857 (:func:`wms_probe_url`): se il server la disegna,
     tutti i suoi layer valgono come EPSG:3857, come nel plugin.
+
+    ``probe`` fa una GetMap di controllo (:func:`wms_getmap_check_url`,
+    :func:`probe_wms_layer`) sui layer WMS: ``"all"`` su tutti, ``"record"``
+    su quelli della scheda (nominati in un suo URL; tutti, se ``record_type``
+    è ``"service"``; l'unico layer non di gruppo; quello col titolo più vicino
+    a ``title``). L'esito va in ``getmap`` (``ok``, ``server-error``,
+    ``no-response``; ``None`` se non provato) e ``getmap_error`` (messaggio
+    dell'errore, o perché il layer non è stato provato).
     """
     from openrndt.search import geolibre_url
+
+    if probe not in (None, "none", "record", "all"):
+        raise ValueError(f"probe non valido: {probe!r} (record, all, none)")
 
     if timeout is None:
         timeout = get_timeout()
     empty: dict[str, Any] = {
         "service": None, "kind": None, "name": None, "title": None, "crs": None,
         "tile_url": None, "cors": None, "geolibre_url": None, "note": None, "error": None,
+        "getmap": None, "getmap_error": None,
     }
     rows: list[dict[str, Any]] = []
     seen_names: set[str] = set()
+    wms_hints = [h for h in (preselected_name(r["url"]) for r in resources if r.get("type") == "WMS") if h]
     for base in _services_of(resources, "WMS"):
         row_base = {**empty, "service": base, "kind": "wms"}
         try:
@@ -719,9 +881,22 @@ def list_layers(
                 wms_probe_url(base, caps["version"], sample["name"], sample["bbox"]), timeout
             )
         http_note = _HTTP_NOTE if base.lower().startswith("http://") else None
+        if probe == "all":
+            to_probe = {layer["name"] for layer in caps["layers"]}
+        elif probe == "record":
+            to_probe = _record_layers(caps["layers"], wms_hints, title, record_type)
+        else:
+            to_probe = set()
+        unmatched = probe == "record" and not to_probe
         for layer in caps["layers"]:
             name = layer["name"]
             row = {**row_base, "name": name, "title": layer["title"], "note": http_note}
+            if name in to_probe:
+                row["getmap"], row["getmap_error"] = probe_wms_layer(
+                    wms_getmap_check_url(base, caps["version"], layer), timeout
+                )
+            elif unmatched:
+                row["getmap_error"] = "non provato: nessun layer del servizio corrisponde alla scheda"
             if name in seen_names:
                 row["note"] = "nome già in un servizio precedente della scheda: GeoLibre usa quello"
             else:

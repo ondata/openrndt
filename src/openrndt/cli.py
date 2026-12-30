@@ -994,8 +994,19 @@ def resources(
         "--layers",
         help="Legge le GetCapabilities di ogni WMS e WMTS ed elenca i layer, ognuno con un geolibre_url che lo mette sulla mappa (WMTS: solo in griglia Web Mercator, con CORS provato su una tile). Sostituisce --check.",
     ),
+    probe: str | None = typer.Option(
+        None,
+        "--probe",
+        help="Con --layers: GetMap di prova sui layer WMS, a una scala che il layer disegna; esito in getmap (ok, server-error, no-response) e getmap_error. record (default): solo i layer della scheda (tutti, per una scheda di servizio); all: tutti i layer dei servizi; none: nessuna prova.",
+    ),
 ) -> None:
     """Estrae risorse fruibili (WMS/WMTS/WFS/download) e, opzionalmente, le verifica."""
+    if probe is not None and not layers:
+        typer.echo("--probe vale solo con --layers.", err=True)
+        raise typer.Exit(2)
+    if probe is not None and probe not in {"record", "all", "none"}:
+        typer.echo(f"--probe non valido: {probe!r} (record, all, none).", err=True)
+        raise typer.Exit(2)
     if layers:
         check = False
     batch = len(item_ids) > 1
@@ -1032,8 +1043,13 @@ def resources(
         entry["resources"] = rows_checked
         if layers:
             # id risolto (un UUID nudo diventa prefisso:uuid): è quello che il plugin apre
+            record_type = (payload.get("_source") or {}).get("apiso_Type_s")
             entry["layers"] = list_layers(
-                payload.get("_id") or item_id, rows, title=item_record(payload).get("title")
+                payload.get("_id") or item_id,
+                rows,
+                title=item_record(payload).get("title"),
+                probe=probe or "record",
+                record_type=record_type if isinstance(record_type, str) else None,
             )
         entries.append(entry)
 

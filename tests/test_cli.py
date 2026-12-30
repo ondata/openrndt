@@ -6,6 +6,7 @@ import json
 import re
 
 import httpx
+import pytest
 import respx
 from typer.testing import CliRunner
 
@@ -541,11 +542,54 @@ def test_cli_resources_layers_csv_batch(item_response_json):
         return_value=httpx.Response(200, json=item_response_json)
     )
     respx.get(AE_CAPS).mock(return_value=httpx.Response(200, text=AE_CAPS_XML))
+    respx.get(url__regex=AE_GETMAP).mock(return_value=httpx.Response(200, content=b"\x89PNG\r\n\x1a\n"))
     result = runner.invoke(app, ["--format", "csv", "resources", "a:1", "b:2", "--layers"])
     assert result.exit_code == 0, result.output
     lines = result.stdout.strip().splitlines()
-    assert lines[0] == "id,service,kind,name,title,crs,tile_url,cors,geolibre_url,note,error"
+    assert lines[0] == "id,service,kind,name,title,crs,tile_url,cors,geolibre_url,note,error,getmap,getmap_error"
     assert len(lines) == 3
+    assert all(line.endswith(",ok,") for line in lines[1:])
+
+
+@respx.mock
+def test_cli_resources_layers_probe_reports_server_exception(item_response_json):
+    respx.get(f"{DEFAULT_BASE_URL}/rest/metadata/item/age%3AD_E973_MARSAGLIA").mock(
+        return_value=httpx.Response(200, json=item_response_json)
+    )
+    respx.get(AE_CAPS).mock(return_value=httpx.Response(200, text=AE_CAPS_XML))
+    getmap = respx.get(url__regex=AE_GETMAP).mock(
+        return_value=httpx.Response(
+            200,
+            text="<ServiceExceptionReport><ServiceException>msShapefileOpen(): Unable to access file.</ServiceException></ServiceExceptionReport>",
+            headers={"Content-Type": "text/xml"},
+        )
+    )
+    result = runner.invoke(app, ["resources", "age:D_E973_MARSAGLIA", "--layers"])
+    assert result.exit_code == 0, result.output
+    (layer,) = json.loads(result.stdout)["layers"]
+    assert getmap.call_count == 1
+    assert layer["getmap"] == "server-error"
+    assert layer["getmap_error"] == "msShapefileOpen(): Unable to access file."
+
+
+@respx.mock
+def test_cli_resources_layers_probe_none_skips_getmap(item_response_json):
+    respx.get(f"{DEFAULT_BASE_URL}/rest/metadata/item/age%3AD_E973_MARSAGLIA").mock(
+        return_value=httpx.Response(200, json=item_response_json)
+    )
+    respx.get(AE_CAPS).mock(return_value=httpx.Response(200, text=AE_CAPS_XML))
+    getmap = respx.get(url__regex=AE_GETMAP).mock(return_value=httpx.Response(200))
+    result = runner.invoke(app, ["resources", "age:D_E973_MARSAGLIA", "--layers", "--probe", "none"])
+    assert result.exit_code == 0, result.output
+    (layer,) = json.loads(result.stdout)["layers"]
+    assert not getmap.called
+    assert layer["getmap"] is None and layer["getmap_error"] is None
+
+
+@pytest.mark.parametrize("args", [["--probe", "all"], ["--layers", "--probe", "tutti"]])
+def test_cli_resources_probe_usage_errors(args):
+    result = runner.invoke(app, ["resources", "age:D_E973_MARSAGLIA", *args])
+    assert result.exit_code == 2
 
 
 @respx.mock
