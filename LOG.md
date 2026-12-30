@@ -1,5 +1,10 @@
 # LOG
 
+## 2026-12-30 (#58: codici IPA dal campo di `--ipa`)
+
+- Il vocabolario contava il prefisso dell'`_id`; ora quello di `apiso_Identifier_s`, su cui filtra `--ipa`. Da 190 a 177 codici, verificati tutti: `--ipa` dà lo stesso numero di `schede`. Fuori 11 schede ARPAV senza prefisso.
+- `_id` diverso dal fileid (#48): 80 schede su 24.089. In 26 il catalogo ha solo `+` al posto degli spazi e la scheda si apre lo stesso; le altre 54, di 6 enti, con il fileid non si aprono. In 35 l'`_id` è un altro id più data e ora, in 26 di queste l'id di un'altra scheda del catalogo: sembrano schede duplicate.
+
 ## 2026-12-30 (release 3.17.0)
 
 - Layer ArcGIS REST in `resources --layers` e `geolibre_map_url` (#33, PR #56). Vocabolario IPA non rigenerato: è quello della 3.16.0, stesso giorno.
