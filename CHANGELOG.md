@@ -4,6 +4,15 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Unreleased]
+
+Ora puoi sapere se i layer di un servizio di mappe si vedono davvero. Un servizio può rispondere ed elencare i suoi layer, e poi non disegnarne nessuno: chiedendo l'elenco dei layer di una scheda, per ciascuno arriva anche l'esito di una piccola mappa di prova, con il messaggio d'errore del server quando non la disegna. Di default si prova solo il layer della scheda; su richiesta tutti i layer del servizio, utile per dire a un ente quali non funzionano.
+
+### Added
+
+- **`resources --layers --probe record|all|none`** (issue #31): GetMap di prova sui layer WMS, esito in `getmap` (`ok`, `server-error`, `no-response`, `null` se non provato) e `getmap_error`. `record` (default) prova i layer della scheda, tutti per una scheda di servizio; `all` tutti; `none` nessuno. La scala della prova sta dentro `Min/MaxScaleDenominator` del layer: fuori scala un layer rotto darebbe un'immagine vuota.
+- **Libreria**: `list_layers(probe=, record_type=)`, `wms_getmap_check_url`, `probe_wms_layer`; `parse_wms_capabilities` dà `min_scale` e `max_scale` per layer.
+
 ## [3.15.0] - 2026-11-08
 
 Ora puoi cercare i dati del Repertorio per argomento, scegliendo uno dei 34 temi europei INSPIRE o uno dei 9 grandi gruppi che li raccolgono, come «Mare e Atmosfera» o «Scienze della Terra». Prima una ricerca sull'idrografia trovava solo le schede scritte con il nome italiano del tema: ora trova anche quelle che lo riportano in inglese o con una sigla, e passa da 857 a 1.022 schede. Il filtro si combina con gli altri, per esempio un tema e un ente, e un elenco consultabile anche senza connessione mostra tutti i gruppi e i temi disponibili.

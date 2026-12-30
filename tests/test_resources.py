@@ -450,6 +450,8 @@ def test_list_layers_one_service_per_base_url():
             "&rndtLayer=r_emiro%3A2022-03-11T113115~wms~Agea2020_RGB",
             "note": None,
             "error": None,
+            "getmap": None,
+            "getmap_error": None,
         }
     ]
 
@@ -789,6 +791,8 @@ def test_list_layers_wmts_with_cors_gives_geolibre_url():
             "&rndtLayer=agea%3AOI%3ADATEVOLO%3Am001%2B-%2B%2B-%2B2026-09-25%2B12%3A42%3A55~wmts~AgEA_Ortofoto_AgEA_2022",
             "note": None,
             "error": None,
+            "getmap": None,
+            "getmap_error": None,
         }
     ]
 
@@ -893,3 +897,176 @@ def test_tile_cors_blocks_redirect_to_private_host():
         respx.get("https://a.test/tile").mock(return_value=httpx.Response(302, headers={"location": "http://10.0.0.1/t"}))
         cors, error = tile_cors("https://a.test/tile", 1)
     assert cors is None and error.startswith("url-blocked:")
+
+
+# --- GetMap di controllo per layer (issue #31) --------------------------------
+
+from urllib.parse import parse_qs, urlparse  # noqa: E402
+
+from openrndt.resources import (  # noqa: E402
+    check_scale,
+    probe_wms_layer,
+    wms_getmap_check_url,
+)
+
+PCN = "http://wms.pcn.minambiente.it/ogc?map=/ms_ogc/WMS_v1.3/raster/ortofoto_colore_alluvione_messina.map"
+PCN_CAPS = f"{PCN}&SERVICE=WMS&REQUEST=GetCapabilities"
+ORTO = "OI.ORTOIMMAGINICOLORE.ALLUVIONE.MESSINA.33"
+DATEVOLO = "OI.DATEVOLO.ALLUVIONE.MESSINA.33"
+SHP_ERROR = (
+    '<?xml version="1.0"?><ServiceExceptionReport version="1.3.0"><ServiceException>'
+    "msShapefileOpen(): Unable to access file.</ServiceException></ServiceExceptionReport>"
+)
+
+
+def _query(url: str) -> dict[str, str]:
+    return {k.upper(): v[0] for k, v in parse_qs(urlparse(url).query, keep_blank_values=True).items()}
+
+
+def test_parse_wms_capabilities_reads_scale_limits():
+    orto, datevolo = parse_wms_capabilities(_caps("wms_caps_pcn_messina.xml"))["layers"]
+    assert (orto["min_scale"], orto["max_scale"]) == (None, 100000.0)
+    assert (datevolo["min_scale"], datevolo["max_scale"]) == (None, None)
+
+
+def test_parse_wms_capabilities_scale_hint_111_is_inherited():
+    xml = WMS_111.replace('<Layer><Name>gruppo</Name>', '<Layer><Name>gruppo</Name><ScaleHint min="0" max="28"/>')
+    gruppo, foglia = parse_wms_capabilities(xml)["layers"]
+    # diagonale del pixel di 28 m: 28 / (sqrt(2) * 0,00028) = 1:70.711
+    assert gruppo["min_scale"] is None and round(gruppo["max_scale"]) == 70711
+    assert foglia["max_scale"] == gruppo["max_scale"]
+
+
+@pytest.mark.parametrize(
+    ("lo", "hi", "expected"),
+    [(None, None, 25000.0), (None, 100000.0, 50000.0), (1000.0, None, 2000.0), (1000.0, 100000.0, 10000.0)],
+)
+def test_check_scale_stays_inside_limits(lo, hi, expected):
+    assert check_scale(lo, hi) == pytest.approx(expected)
+
+
+def test_wms_getmap_check_url_messina_is_inside_max_scale():
+    orto = parse_wms_capabilities(_caps("wms_caps_pcn_messina.xml"))["layers"][0]
+    q = _query(wms_getmap_check_url(PCN, "1.3.0", orto))
+    assert (q["MAP"], q["REQUEST"], q["LAYERS"], q["CRS"], q["WIDTH"]) == (
+        "/ms_ogc/WMS_v1.3/raster/ortofoto_colore_alluvione_messina.map", "GetMap", ORTO, "EPSG:3857", "64"
+    )
+    x0, _, x1, _ = map(float, q["BBOX"].split(","))
+    # 1:50.000 su 64 px: 896 m, sotto il limite di 1:100.000 del layer
+    assert x1 - x0 == pytest.approx(50000 * 0.00028 * 64)
+
+
+@pytest.mark.parametrize(("crs", "lat_first"), [("EPSG:4326", True), ("CRS:84", False)])
+def test_wms_getmap_check_url_geographic_axis_order(crs, lat_first):
+    layer = {"name": "x", "crs": [crs], "bbox": [12.0, 40.0, 14.0, 42.0], "min_scale": None, "max_scale": None}
+    q = _query(wms_getmap_check_url("https://g.test/wms", "1.3.0", layer))
+    assert q["CRS"] == crs
+    a0, b0, _, _ = map(float, q["BBOX"].split(","))
+    assert (a0 < 41.0 < a0 + 1 and b0 < 13.0 < b0 + 1) if lat_first else (a0 < 13.0 and b0 < 41.0 < b0 + 1)
+
+
+def test_wms_getmap_check_url_projected_only_asks_3857():
+    layer = {"name": "x", "crs": ["EPSG:25833"], "bbox": None, "min_scale": None, "max_scale": None}
+    assert _query(wms_getmap_check_url("https://g.test/wms", "1.1.1", layer))["SRS"] == "EPSG:3857"
+
+
+GM = "https://g.test/wms?REQUEST=GetMap"
+
+
+@pytest.mark.parametrize(
+    ("response", "expected"),
+    [
+        (httpx.Response(200, content=_png(64, 64)), ("ok", None)),
+        (httpx.Response(200, content=b"\xff\xd8\xff"), ("ok", None)),
+        (httpx.Response(200, text=SHP_ERROR), ("server-error", "msShapefileOpen(): Unable to access file.")),
+        (
+            httpx.Response(200, text='<ServiceExceptionReport><ServiceException code="InvalidCRS">no</ServiceException></ServiceExceptionReport>'),
+            (None, "richiesta di prova rifiutata: no"),
+        ),
+        (httpx.Response(500), ("server-error", "HTTP 500")),
+        (
+            httpx.Response(200, text="<html>login</html>", headers={"Content-Type": "text/html; charset=utf-8"}),
+            ("server-error", "la risposta non è un'immagine (text/html)"),
+        ),
+        (
+            httpx.Response(200, content=b"", headers={"Content-Type": "application/octet-stream"}),
+            ("server-error", "risposta vuota (application/octet-stream)"),
+        ),
+    ],
+)
+@respx.mock
+def test_probe_wms_layer_outcomes(response, expected):
+    respx.get(GM).mock(return_value=response)
+    assert probe_wms_layer(GM, timeout=1) == expected
+
+
+@respx.mock
+def test_probe_wms_layer_timeout_is_no_response():
+    respx.get(GM).mock(side_effect=httpx.ReadTimeout("slow"))
+    assert probe_wms_layer(GM, timeout=1) == ("no-response", "ReadTimeout")
+
+
+def _pcn_mocks() -> dict[str, respx.Route]:
+    respx.get(PCN_CAPS).mock(return_value=httpx.Response(200, text=_caps("wms_caps_pcn_messina.xml")))
+    return {
+        ORTO: respx.get(url__regex=rf".*REQUEST=GetMap.*LAYERS={ORTO}").mock(return_value=httpx.Response(200, text=SHP_ERROR)),
+        DATEVOLO: respx.get(url__regex=rf".*REQUEST=GetMap.*LAYERS={DATEVOLO}").mock(
+            return_value=httpx.Response(200, content=_png(64, 64))
+        ),
+    }
+
+
+PCN_RESOURCES = [{"type": "WMS", "url": f"{PCN}&service=wms&request=getCapabilities&version=1.3.0", "source": "links_s"}]
+
+
+@respx.mock
+def test_list_layers_probe_record_service_tries_every_layer():
+    # Scheda di servizio «Ortofoto a colori…»: per titolo vincerebbe DATEVOLO (6 parole contro 3)
+    routes = _pcn_mocks()
+    rows = list_layers(
+        "m_amte:s", PCN_RESOURCES, timeout=1, title="Ortofoto a colori alluvione Messina - Ottobre 2009",
+        probe="record", record_type="service",
+    )
+    assert [(r["name"], r["getmap"]) for r in rows] == [(ORTO, "server-error"), (DATEVOLO, "ok")]
+    assert rows[0]["getmap_error"] == "msShapefileOpen(): Unable to access file."
+    assert routes[ORTO].call_count == routes[DATEVOLO].call_count == 1
+
+
+@respx.mock
+def test_list_layers_probe_record_dataset_tries_its_layer_only():
+    routes = _pcn_mocks()
+    rows = list_layers(
+        "m_amte:d", PCN_RESOURCES, timeout=1, title="Date ortofoto a colori alluvione Messina - Ottobre 2009",
+        probe="record", record_type="dataset",
+    )
+    assert [(r["name"], r["getmap"], r["getmap_error"]) for r in rows] == [(ORTO, None, None), (DATEVOLO, "ok", None)]
+    assert not routes[ORTO].called
+
+
+@respx.mock
+def test_list_layers_probe_record_follows_layer_named_in_url():
+    routes = _pcn_mocks()
+    resources = [{"type": "WMS", "url": f"{PCN}&LAYERS={ORTO}", "source": "links_s"}]
+    rows = list_layers("m_amte:d", resources, timeout=1, title="Date ortofoto", probe="record", record_type="dataset")
+    assert [r["getmap"] for r in rows] == ["server-error", None]
+    assert not routes[DATEVOLO].called
+
+
+@respx.mock
+def test_list_layers_probe_record_without_match_says_why():
+    routes = _pcn_mocks()
+    rows = list_layers("m_amte:d", PCN_RESOURCES, timeout=1, title="Rete idrografica", probe="record")
+    assert {r["getmap_error"] for r in rows} == {"non provato: nessun layer del servizio corrisponde alla scheda"}
+    assert not routes[ORTO].called and not routes[DATEVOLO].called
+
+
+@respx.mock
+def test_list_layers_probe_all_and_none():
+    routes = _pcn_mocks()
+    rows = list_layers("m_amte:d", PCN_RESOURCES, timeout=1, title="Rete idrografica", probe="all")
+    assert [r["getmap"] for r in rows] == ["server-error", "ok"]
+    rows = list_layers("m_amte:d", PCN_RESOURCES, timeout=1, title="Rete idrografica")
+    assert [r["getmap"] for r in rows] == [None, None]
+    assert routes[ORTO].call_count == 1
+    with pytest.raises(ValueError, match="probe non valido"):
+        list_layers("m_amte:d", PCN_RESOURCES, timeout=1, probe="tutti")

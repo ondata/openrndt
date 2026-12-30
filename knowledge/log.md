@@ -1,5 +1,10 @@
 # Knowledge Bundle — Update Log
 
+## 2026-11-26
+
+* **Update**: [cli/resources.md](/cli/resources.md) — `--probe`: GetMap di prova per layer WMS, campi `getmap`/`getmap_error`, scelta dei layer della scheda, limiti di scala (issue #31).
+* **Update**: [library/python-api.md](/library/python-api.md) — `list_layers(probe=, record_type=)`, `wms_getmap_check_url`, `probe_wms_layer`, `min_scale`/`max_scale`.
+
 ## 2026-11-08
 
 * **Update**: [cli/search.md](/cli/search.md), [cli/footprints.md](/cli/footprints.md), [cli/discover.md](/cli/discover.md), [library/python-api.md](/library/python-api.md) — `--inspire-theme`, `--inspire-cluster`, `discover --what inspire_themes`, `inspire_tree`.

@@ -51,7 +51,7 @@ Il modulo del sito non ha un campo per queste ricerche, ma il suo campo di testo
 | Cercare per regione o comune | `openrndt discover --what ipa --match "comune di firenze"`, poi `openrndt search --ipa c_d612`; per area `openrndt search --q AmbitoTerritoriale_s:Locale --bbox 11.2,44.4,11.5,44.6` | A un agente basta nominare il territorio: trova il codice dell'ente o le coordinate e combina i filtri. Restringere all'ambito locale toglie le schede che coprono l'area solo perché dichiarano un riquadro più grande: nell'esempio, 61 contro 2.870. |
 | Esplorare un gruppo di temi | `openrndt discover --what inspire_themes`, poi `openrndt search --inspire-cluster mare-atmosfera` | I 9 gruppi con i loro 34 temi in un albero consultabile offline, e un solo filtro per tutto il gruppo. |
 | Sapere se i link di una scheda funzionano | `openrndt resources <id>` | Controlla in un colpo servizi e download, anche di più schede insieme. |
-| Vedere i layer di un WMS o WMTS | `openrndt resources <id> --layers` | L'elenco dei layer come dati, ognuno con il link che lo apre sulla mappa in GeoLibre web. |
+| Vedere i layer di un WMS o WMTS | `openrndt resources <id> --layers` | L'elenco dei layer come dati, ognuno con il link che lo apre sulla mappa in GeoLibre web, e per i WMS l'esito di una mappa di prova: il layer si disegna o il server risponde con un errore. |
 | Automatizzare | [libreria Python](#uso-come-libreria-python) e [skill per agenti AI](#per-agenti-ai) | Le stesse ricerche in uno script o guidate da un agente, con output strutturato e comandi ripetibili. |
 
 ## Agent quickstart
@@ -160,6 +160,9 @@ openrndt resources age:D_E973_MARSAGLIA
 
 # Layer di ogni WMS e WMTS, ognuno con un geolibre_url che lo apre già sulla mappa
 openrndt resources r_emiro:2022-03-11T113115 --layers
+
+# Una GetMap di prova su ogni layer WMS dei servizi della scheda (default: solo i layer della scheda)
+openrndt resources r_emiro:2022-03-11T113115 --layers --probe all
 
 # Il link a GeoLibre web con il layer della scheda già sulla mappa
 openrndt get agea:OI:ORTOIMMAGINI:m004 | jq -r .geolibre_map_url
