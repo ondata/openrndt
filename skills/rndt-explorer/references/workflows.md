@@ -83,7 +83,7 @@ openrndt --format table search --q "bologna" --org "Regione Emilia-Romagna" --nu
 > a estensione nazionale passano lo stesso. Sulla bbox di Bologna quella query
 > restituisce fogli geologici del Monte Etna.
 
-> ⚠️ Non usare `--sort dateDescending`: documentato sul RNDT ma **ignorato**
+> ⚠️ Non usare `--sort dateDescending`: **ignorato**
 > dall'API (verificato live, riconfermato 2026-07-17). Il sort reale è
 > `campo:asc|desc` — vedi [`search-syntax.md`](./search-syntax.md).
 
@@ -192,7 +192,7 @@ openrndt footprints \
 ```bash
 # 1. cerca solo open data, scrematura veloce con compact:
 #    la colonna `resources` dice subito cosa offre ogni record
-openrndt --format compact search --q "alluvioni AND isOpendata:*" --num 30
+openrndt --format compact search --q alluvioni --open --num 30
 # {"id":"ispra_rm:01IdroHazard_DT","title":"Popolazione rischio alluvioni - Dataset",...,"resources":["WFS","WMS"]}
 
 # 2. URL dei servizi con il tipo (usa `search --id`, che espone rel/dctype)

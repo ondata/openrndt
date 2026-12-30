@@ -271,6 +271,7 @@ def search(
     data_category: str | None = None,
     inspire_theme: str | None = None,
     inspire_cluster: str | None = None,
+    open_data: bool = False,
     time: str | None = None,
     modified: str | None = None,
     updated_from: str | None = None,
@@ -304,10 +305,14 @@ def search(
     forme presenti nel catalogo (:func:`openrndt.codelists.inspire_tree` ha
     l'elenco). Il tema esiste solo su dataset e serie: i servizi restano fuori.
 
+    ``open_data`` tiene solo le schede dichiarate open data: ``isOpendata`` non
+    vuoto, la regola indicata da AgID nella pagina delle API (2026-11-06) e la
+    stessa di ``open`` nei risultati compatti (:func:`record_license`).
+
     Nota su `sort` (verificato live): l'ordinamento reale usa la sintassi
     `campo:asc|desc` su un campo sortable (keyword `_s`, data `_dt`, intero `_i`),
     es. ``sort="apiso_Modified_dt:desc"``. I valori ``dateDescending`` /
-    ``dateAscending`` documentati ufficialmente NON ordinano (vengono ignorati).
+    ``dateAscending``, documentati fino al 31/07/2026, NON ordinano (vengono ignorati).
     Non esiste un campo data-di-pubblicazione ordinabile: il proxy più affidabile
     per "ultimi pubblicati" è ``apiso_Modified_dt``.
 
@@ -344,6 +349,8 @@ def search(
     for codes in (_inspire_theme_codes(inspire_theme), _inspire_cluster_codes(inspire_cluster)):
         if codes:
             non_q_clauses.append(_build_inspire_clause(codes))
+    if open_data:
+        non_q_clauses.append("_exists_:isOpendata")
     updated_clause =_build_date_range_clause("apiso_Modified_dt", updated_from, updated_to, label="updated")
     if updated_clause:
         non_q_clauses.append(updated_clause)
@@ -600,6 +607,7 @@ def geolibre_search_url(
     data_category: str | None = None,
     inspire_theme: str | None = None,
     inspire_cluster: str | None = None,
+    open_data: bool = False,
     time: str | None = None,
     modified: str | None = None,
     updated_from: str | None = None,
@@ -623,7 +631,7 @@ def geolibre_search_url(
     _check_q_mode(q_mode)
     filters = {
         "q": q, "bbox": bbox, "org": org, "org_exact": org_exact, "ipa": ipa, "data_category": data_category,
-        "inspire_theme": inspire_theme, "inspire_cluster": inspire_cluster, "time": time, "modified": modified, "updated_from": updated_from, "updated_to": updated_to,
+        "inspire_theme": inspire_theme, "inspire_cluster": inspire_cluster, "open_data": open_data or None, "time": time, "modified": modified, "updated_from": updated_from, "updated_to": updated_to,
         "published_from": published_from, "published_to": published_to, "sort": sort,
     }
     if item_id:
@@ -662,6 +670,8 @@ def geolibre_search_url(
         untranslated.append("inspire_theme")
     if _inspire_cluster_codes(inspire_cluster):
         untranslated.append("inspire_cluster")
+    if open_data:
+        params.append(("rndtOpen", "1"))
     if updated_from is not None or updated_to is not None:
         params.append(("rndtDate", "modified"))
         params += [(k, v) for k, v in (("rndtFrom", updated_from), ("rndtTo", updated_to)) if v is not None]

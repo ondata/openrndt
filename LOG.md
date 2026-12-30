@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (`--open`)
+
+- `--open` su `search` e `footprints`: `_exists_:isOpendata`, regola scritta da AgID nella pagina API del 6 novembre e già usata dal plugin (`rndtOpen`). `discover --what sort_values` allineato alla stessa pagina.
+
 ## 2026-12-30 (riverifica delle segnalazioni ad AgID)
 
 - Nuovo `scripts/verifica_segnalazioni.py`: 25 voci con `True` (aperta) o `False` (risolta) e la loro prova. Una prova fallita è NON CONCLUSA, mai RISOLTA; `--tutte` controlla anche che le risolte non tornino.

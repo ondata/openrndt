@@ -32,7 +32,7 @@ Lista completa in [`result-structure.md`](./result-structure.md). I più ricorre
 - `apiso_Type_s` (tipo risorsa: `dataset`, `service`, ecc.)
 - `PuntoDiContattoEmail_s` (email contatto)
 - `AmbitoTerritoriale_s` (Regionale/Nazionale/Locale)
-- `isOpendata` (licenza open data: `isOpendata:*` per tutti gli open data)
+- `isOpendata` (licenza open data: per tutti gli open data l'opzione `--open`)
 - `apiso_CRS` (sistema di riferimento, es. `apiso_CRS:"EPSG:4326"` — utile per operatori GIS)
 - `apiso_Format_s` (formati disponibili, es. `Shapefile`, `GeoTIFF`, `GML`)
 
@@ -75,7 +75,7 @@ openrndt search --time "2024-01-01/2024-12-31" --num 10
 
 ## Ordinamento (`--sort`) — attenzione
 
-Verificato live: i valori `dateDescending`/`dateAscending` documentati
+Verificato live: i valori `dateDescending`/`dateAscending`
 **non ordinano** (RNDT restituisce ordine identico fra i due → ignorati).
 Il meccanismo reale è la sintassi Elasticsearch `campo:asc|desc` su un campo
 *sortable* (keyword `_s`, data `_dt`, intero `_i`).
@@ -174,9 +174,10 @@ openrndt search --q "catasto" --sort "apiso_Modified_dt:desc" --num 5 \
 | `title:asc\|desc` | ✅ ordina alfabeticamente |
 | `title` (senza direzione) | ❌ **errore** Elasticsearch *"Fielddata is disabled on [title]"* |
 | `apiso_PublicationDate_dt:*`, `apiso_RevisionDate_dt:*` | ❌ ignorati (ordine = default) |
-| `dateDescending`, `dateAscending`, `relevance` | ❌ ignorati (ordine = default) |
+| `relevance` | l'ordine predefinito, come senza `--sort` |
+| `dateDescending`, `dateAscending` | ❌ ignorati (ordine = default) |
 
-> Attenzione: `relevance` e `title` (nudo) sono elencati come validi nella [documentazione ufficiale](https://geodati.gov.it/geoportale/strumenti/api-rest), ma il primo non ha effetto e il secondo dà errore. La forma funzionante `campo:asc|desc` non è invece documentata. Il menu "ORDINA PER" del portale offre esattamente le due sole coppie che funzionano (`title` e `apiso_Modified_dt`).
+> La [documentazione ufficiale](https://geodati.gov.it/geoportale/strumenti/api-rest) dal 6 novembre 2026 elenca proprio questi valori: `relevance` (predefinito), `apiso_Modified_dt` e `title`, gli ultimi due con `:asc` o `:desc`. Sono le stesse coppie del menu «ORDINA PER» del portale.
 
 Altri limiti:
 
