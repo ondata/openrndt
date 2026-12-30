@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (release 3.17.0)
+
+- Layer ArcGIS REST in `resources --layers` e `geolibre_map_url` (#33, PR #56). Vocabolario IPA non rigenerato: è quello della 3.16.0, stesso giorno.
+
 ## 2026-12-30 (#33: layer ArcGIS REST)
 
 - `resources --layers` e `geolibre_map_url` leggono MapServer, ImageServer e FeatureServer da `?f=json`. ArcGIS conta in `get` solo se WMS e WMTS non danno candidati: i link di prima restano uguali.

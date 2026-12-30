@@ -4,7 +4,7 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [3.17.0] - 2026-12-30
 
 Ora puoi vedere sulla mappa anche i dati pubblicati con ArcGIS, il programma usato da molte regioni e agenzie ambientali. Prima, se una scheda aveva solo un servizio di questo tipo, l'elenco dei layer restava vuoto e il link alla mappa mancava, come per gli alberi monumentali della Lombardia. Ora l'elenco c'è, ogni layer che si può mostrare ha il suo link, e per gli altri viene detto il motivo.
 

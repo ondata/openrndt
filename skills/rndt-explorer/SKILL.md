@@ -20,11 +20,11 @@ compatibility: >
   accetta `--raw`, dalla 3.3.1 `get`, `resources` e `search --id` accettano un
   UUID senza prefisso, dalla 3.4.0 le parole di `--q` sono unite in AND, dalla
   3.5.0 gli output portano `geolibre_url`, dalla 3.15.0 ci sono `--inspire-theme`
-  e `--inspire-cluster`, dalla 3.16.0 `resources --layers --probe`: con una CLI precedente le ricette che li usano falliscono.
+  e `--inspire-cluster`, dalla 3.16.0 `resources --layers --probe`, dalla 3.17.0 i layer ArcGIS REST: con una CLI precedente le ricette che li usano falliscono.
   Installazione: `uv tool install openrndt` (da PyPI) oppure `uvx openrndt`.
 metadata:
   author: ondata
-  version: "3.16.0"
+  version: "3.17.0"
 ---
 
 # RNDT Explorer — esplorazione guidata del catalogo
