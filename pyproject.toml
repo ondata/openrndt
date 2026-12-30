@@ -1,6 +1,6 @@
 [project]
 name = "openrndt"
-version = "3.18.0"
+version = "3.19.0"
 description = "CLI e libreria Python per il Repertorio Nazionale dei Dati Territoriali (RNDT), il catalogo italiano dei metadati geografici: cerca dataset, servizi WMS/WFS e download (ISO 19115, INSPIRE). Pensata per gli agenti AI."
 readme = "README.md"
 authors = [

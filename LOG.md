@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (release 3.19.0)
+
+- Tabella di `search` con una riga per scheda e id intero (#61, PR #62). Vocabolario IPA non rigenerato: è quello della 3.17.1, stesso giorno.
+
 ## 2026-12-30 (#61: tabella leggibile)
 
 - `search --format table`: una riga per scheda, id mai spezzato. 15 schede a 130 colonne passano da 136 a 21 righe. Via `author` e `bbox`, date senza ora; in un terminale stretto escono `license`, `org`, `updated`, con avviso. `csv`, `compact`, JSON e profili invariati.

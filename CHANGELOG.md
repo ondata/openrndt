@@ -4,7 +4,7 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [3.19.0] - 2026-12-30
 
 La tabella dei risultati ora si legge e si usa. Ogni scheda sta su una riga e il suo identificativo è sempre intero, quindi si può copiare per aprirla: prima finiva spezzato su più righe, e quindici schede ne occupavano più di cento.
 
