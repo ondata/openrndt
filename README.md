@@ -62,7 +62,7 @@ Incolla questo prompt nel tuo agente AI, senza bisogno di skill o server MCP: co
 Aiutami a usare openrndt (https://github.com/ondata/openrndt), una CLI Python che interroga il Repertorio Nazionale dei Dati Territoriali (RNDT), il catalogo ufficiale italiano dei metadati geografici, e restituisce schede e URL reali di servizi WMS, WFS e download.
 
 Procedi così:
-1. Esegui `openrndt --version`. Se risponde 3.17.0 o successiva, la CLI è già installata: non chiedermi nulla e vai al punto 3.
+1. Esegui `openrndt --version`. Se risponde 3.18.0 o successiva, la CLI è già installata: non chiedermi nulla e vai al punto 3.
 2. Se manca o è più vecchia e l'ambiente lo permette, chiedimi conferma e installala con `uv tool install openrndt`, oppure aggiornala con `uv tool upgrade openrndt`. Se manca `uv`, chiedimi se installarlo seguendo https://docs.astral.sh/uv/getting-started/installation/ (serve Python 3.12 o successivo). Poi ripeti `openrndt --version`.
 3. Leggi `openrndt --help`. È pensato per gli agenti, quindi usalo come guida principale e apri il `--help` di ogni comando prima di usarlo. `openrndt discover` elenca i valori validi dei filtri senza usare la rete.
 4. Prima prova: ricava il codice dell'ente con `openrndt discover --what ipa --match torino` (atteso `c_l219`, Comune di Torino), poi fai una sola ricerca reale con `openrndt --format compact search --ipa c_l219 --q catasto --num 3` (attese tre righe JSON con `id` che inizia per `c_l219:` e `org` uguale a Comune di Torino). Mostrami titolo, ente e risorse (`resources`) di ogni riga.

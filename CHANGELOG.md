@@ -4,7 +4,7 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [3.18.0] - 2026-12-30
 
 Ora puoi cercare solo i dati aperti, aggiungendo `--open` a qualsiasi ricerca. La regola è quella che AgID ha scritto nella pagina ufficiale a novembre: una scheda è open data se l'ente lo ha dichiarato nel campo apposito. Oggi sono 16.885 schede su 24.089. Il filtro passa anche nel link che apre la ricerca sulla mappa.
 

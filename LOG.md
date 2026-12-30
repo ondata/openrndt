@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (release 3.18.0)
+
+- `--open` per i soli dati aperti e valori di `--sort` aggiornati (PR #60). Vocabolario IPA non rigenerato: è quello della 3.17.1, stesso giorno.
+
 ## 2026-12-30 (`--open`)
 
 - `--open` su `search` e `footprints`: `_exists_:isOpendata`, regola scritta da AgID nella pagina API del 6 novembre e già usata dal plugin (`rndtOpen`). `discover --what sort_values` allineato alla stessa pagina.
