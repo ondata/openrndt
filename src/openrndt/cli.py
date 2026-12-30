@@ -927,7 +927,7 @@ def get(
         "--map-link/--no-map-link",
         help=(
             "Calcola geolibre_map_url (GeoLibre web col layer della scheda già sulla mappa) leggendo le "
-            "capabilities dei WMS/WMTS. null: nessun layer trovato in questa scheda, ma la scheda del "
+            "capabilities dei WMS/WMTS e, se non bastano, i servizi ArcGIS REST. null: nessun layer trovato in questa scheda, ma la scheda del "
             "servizio collegato può averne uno. --no-map-link evita queste chiamate di rete."
         ),
     ),
@@ -1001,12 +1001,12 @@ def resources(
     layers: bool = typer.Option(
         False,
         "--layers",
-        help="Legge le GetCapabilities di ogni WMS e WMTS ed elenca i layer, ognuno con un geolibre_url che lo mette sulla mappa (WMTS: solo in griglia Web Mercator, con CORS provato su una tile). Per i WMS fa anche una GetMap di prova: vedi --probe. Sostituisce --check.",
+        help="Legge le GetCapabilities di ogni WMS e WMTS e la descrizione di ogni servizio ArcGIS REST ed elenca i layer, ognuno con un geolibre_url che lo mette sulla mappa (WMTS: solo in griglia Web Mercator, con CORS provato su una tile). Per WMS e ArcGIS fa anche una GetMap di prova: vedi --probe. Sostituisce --check.",
     ),
     probe: str | None = typer.Option(
         None,
         "--probe",
-        help="Con --layers: GetMap di prova sui layer WMS, a una scala che il layer disegna; esito in getmap (ok, server-error, no-response) e getmap_error. record: solo i layer della scheda (tutti, per una scheda di servizio); all: tutti i layer dei servizi; none: nessuna prova. Senza --probe vale record, ma un servizio con più di 20 layer da provare non viene provato: un avviso su stderr dice quanti sono.",
+        help="Con --layers: GetMap di prova sui layer WMS e ArcGIS, a una scala che il layer disegna; esito in getmap (ok, server-error, no-response) e getmap_error. record: solo i layer della scheda (tutti, per una scheda di servizio); all: tutti i layer dei servizi; none: nessuna prova. Senza --probe vale record, ma un servizio con più di 20 layer da provare non viene provato: un avviso su stderr dice quanti sono.",
     ),
 ) -> None:
     """Estrae risorse fruibili (WMS/WMTS/WFS/download) e, opzionalmente, le verifica."""
@@ -1081,7 +1081,7 @@ def resources(
             return
         if layers:
             if not response["layers"]:
-                typer.echo("Nessun servizio WMS o WMTS nel metadato.", err=True)
+                typer.echo("Nessun servizio WMS, WMTS o ArcGIS REST nel metadato.", err=True)
                 return
             output.emit(response, table_rows=response["layers"], table_title=f"RNDT layers — {item_ids[0]}")
             return

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import json
 import math
 import re
 import socket
@@ -10,6 +11,7 @@ import ssl
 import time
 import unicodedata
 import xml.etree.ElementTree as ET
+from collections import Counter
 from typing import Any
 from urllib.parse import (
     parse_qs,
@@ -756,6 +758,13 @@ def probe_wms_layer(url: str, timeout: float | None = None) -> tuple[str | None,
     if _is_image(data):
         return "ok", None
     try:
+        # ArcGIS risponde ai suoi errori con HTTP 200 e un JSON.
+        _raise_arcgis_error(json.loads(data))
+    except json.JSONDecodeError:
+        pass
+    except ValueError as exc:
+        return "server-error", str(exc)[:300]
+    try:
         root = ET.fromstring(_strip_doctype(data))
     except ET.ParseError:
         root = None
@@ -787,6 +796,29 @@ def _record_layers(
         return {leaves[0]["name"]}
     best = best_matching_layer(title or "", layers)
     return {best} if best else set()
+
+
+def _probe_plan(
+    layers: list[dict[str, Any]],
+    hints: list[str],
+    *,
+    title: str | None,
+    record_type: str | None,
+    probe: str | None,
+    probe_limit: int | None,
+) -> tuple[set[str], dict[str, str]]:
+    """Layer di un servizio da provare e, per quelli che ``record`` lascia fuori, il motivo."""
+    if probe == "all":
+        return {layer["name"] for layer in layers}, {}
+    if probe != "record":
+        return set(), {}
+    wanted = _record_layers(layers, hints, title, record_type)
+    if not wanted:
+        reason = "non provato: nessun layer del servizio corrisponde alla scheda"
+        return set(), {layer["name"]: reason for layer in layers}
+    if probe_limit is not None and len(wanted) > probe_limit:
+        return set(), dict.fromkeys(wanted, f"non provato: {len(wanted)} layer da provare, più di {probe_limit}")
+    return wanted, {}
 
 
 def _services_of(resources: list[dict[str, str]], kind: str) -> list[str]:
@@ -821,11 +853,11 @@ def list_layers(
     record_type: str | None = None,
     probe_limit: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Layer con nome dei servizi WMS e WMTS di una scheda, ognuno con un `geolibre_url`.
+    """Layer con nome dei servizi WMS, WMTS e ArcGIS REST di una scheda, ognuno con un `geolibre_url`.
 
     Un servizio per base URL (lo schema non conta), nell'ordine della scheda,
-    prima i WMS poi i WMTS. Ogni riga: ``service``, ``kind`` (``wms``/``wmts``),
-    ``name``, ``title``, ``crs`` (quello in cui GeoLibre lo chiederebbe),
+    prima i WMS, poi i WMTS, poi gli ArcGIS REST. Ogni riga: ``service``, ``kind``
+    (``wms``/``wmts``/``arcgis``), ``name`` (per ArcGIS l'id del layer, come testo), ``title``, ``crs`` (quello in cui GeoLibre lo chiederebbe),
     ``tile_url`` (WMTS: il template ``{z}/{x}/{y}``), ``cors`` (se GeoLibre web
     può leggere il servizio: WMS dal GetCapabilities, WMTS da una tile per
     servizio; senza CORS niente ``geolibre_url``),
@@ -838,8 +870,13 @@ def list_layers(
     di prova in EPSG:3857 (:func:`wms_probe_url`): se il server la disegna,
     tutti i suoi layer valgono come EPSG:3857, come nel plugin.
 
+    Di un servizio ArcGIS si legge ``?f=json``; il link c'è se un'immagine di
+    prova in EPSG:3857 torna con CORS. Il link nomina il layer ma non il
+    servizio: se due servizi ArcGIS della scheda che disegnano hanno lo stesso
+    id di layer, nessuno dei due ha il link.
+
     ``probe`` fa una GetMap di controllo (:func:`wms_getmap_check_url`,
-    :func:`probe_wms_layer`) sui layer WMS: ``"all"`` su tutti, ``"record"``
+    :func:`arcgis_check_url`, :func:`probe_wms_layer`) sui layer WMS e ArcGIS: ``"all"`` su tutti, ``"record"``
     su quelli della scheda (nominati in un suo URL; tutti, se ``record_type``
     è ``"service"``; l'unico layer non di gruppo; quello col titolo più vicino
     a ``title``). L'esito va in ``getmap`` (``ok``, ``server-error``,
@@ -888,25 +925,18 @@ def list_layers(
                 wms_probe_url(base, caps["version"], sample["name"], sample["bbox"]), timeout
             )
         http_note = _HTTP_NOTE if base.lower().startswith("http://") else None
-        if probe == "all":
-            to_probe = {layer["name"] for layer in caps["layers"]}
-        elif probe == "record":
-            to_probe = _record_layers(caps["layers"], wms_hints, title, record_type)
-        else:
-            to_probe = set()
-        unmatched = probe == "record" and not to_probe
-        too_many = probe == "record" and probe_limit is not None and len(to_probe) > probe_limit
+        to_probe, skipped = _probe_plan(
+            caps["layers"], wms_hints, title=title, record_type=record_type, probe=probe, probe_limit=probe_limit
+        )
         for layer in caps["layers"]:
             name = layer["name"]
             row = {**row_base, "name": name, "title": layer["title"], "note": http_note}
-            if name in to_probe and too_many:
-                row["getmap_error"] = f"non provato: {len(to_probe)} layer da provare, più di {probe_limit}"
-            elif name in to_probe:
+            if name in to_probe:
                 row["getmap"], row["getmap_error"] = probe_wms_layer(
                     wms_getmap_check_url(base, caps["version"], layer), timeout
                 )
-            elif unmatched:
-                row["getmap_error"] = "non provato: nessun layer del servizio corrisponde alla scheda"
+            else:
+                row["getmap_error"] = skipped.get(name)
             if name in seen_names:
                 row["note"] = "nome già in un servizio precedente della scheda: GeoLibre usa quello"
             else:
@@ -928,6 +958,12 @@ def list_layers(
     hints = [h for h in (preselected_name(r["url"]) for r in resources if r.get("type") == "WMTS") if h]
     for base in _services_of(resources, "WMTS"):
         rows.extend(_wmts_rows(item_id, base, {**empty, "service": base, "kind": "wmts"}, seen_names, hints, title, timeout))
+    rows.extend(
+        _arcgis_rows(
+            item_id, resources, empty,
+            title=title, record_type=record_type, probe=probe, probe_limit=probe_limit, timeout=timeout,
+        )
+    )
     return rows
 
 
@@ -990,6 +1026,216 @@ def _wmts_rows(
             else:
                 row["note"] = f"la tile di prova non risponde ({cors_error})"
         rows.append(row)
+    return rows
+
+
+# --- layer dei servizi ArcGIS REST (issue #33) --------------------------------
+# Regole di `src/rndt/arcgis.ts` e `prepareArcgis` del plugin openrndt-geolibre.
+
+_ARCGIS_RE = re.compile(
+    r"^(https?://[^?#]+?/rest/services/[^?#]+?)/(MapServer|ImageServer|FeatureServer)(?:/(\d+))?/?(?:[?#].*)?$",
+    re.IGNORECASE,
+)
+_ARCGIS_TYPES = {"mapserver": "MapServer", "imageserver": "ImageServer", "featureserver": "FeatureServer"}
+_SAME_ID_NOTE = "un altro servizio ArcGIS della scheda ha un layer con lo stesso id: il link aprirebbe quello sbagliato"
+
+
+def parse_arcgis_url(url: str) -> dict[str, Any] | None:
+    """``{"service", "type", "layer"}`` di un indirizzo ArcGIS REST, ``None`` per ogni altro.
+
+    ``…/MapServer/3`` è il servizio ``…/MapServer`` col layer ``"3"``.
+    ``…/MapServer/WMSServer`` e ``…/MapServer/WMTS`` sono servizi OGC.
+    """
+    match = _ARCGIS_RE.match(url.strip())
+    if not match:
+        return None
+    kind = _ARCGIS_TYPES[match[2].lower()]
+    return {"service": f"{match[1]}/{kind}", "type": kind, "layer": match[3]}
+
+
+def _arcgis_key(service: str) -> str:
+    return re.sub(r"^https?://", "", service, flags=re.IGNORECASE).lower()
+
+
+def _raise_arcgis_error(info: Any) -> None:
+    """ArcGIS dà i suoi errori con HTTP 200 e ``{"error": {"code", "message"}}``."""
+    error = info.get("error") if isinstance(info, dict) else None
+    if not error:
+        return
+    code = error.get("code") if isinstance(error, dict) else None
+    message = (error.get("message") if isinstance(error, dict) else None) or "senza messaggio"
+    login = " (il servizio chiede un accesso)" if code == 499 else ""
+    raise ValueError(f"errore ArcGIS {code if code is not None else ''}: {message}{login}".replace(" :", ":"))
+
+
+def parse_arcgis_service(info: Any, kind: str) -> dict[str, Any]:
+    """Cosa offre un servizio, dalla sua descrizione ``?f=json``.
+
+    ``layers``: ``name`` (l'id, come testo), ``title``, ``group`` (sempre
+    ``False``: i gruppi restano fuori), ``min_scale`` e ``max_scale`` come nei
+    WMS (ArcGIS li chiama al contrario: ``minScale`` è la scala più lontana).
+    Un ImageServer è un solo layer, ``"0"``. ``draws``: dà immagini.
+    ``extent`` e ``wkid``: riquadro del servizio e suo sistema, o ``None``.
+    Solleva ``ValueError`` se la risposta è un errore ArcGIS o non descrive un servizio.
+    """
+    _raise_arcgis_error(info)
+    if not isinstance(info, dict):
+        raise ValueError("Il servizio non ha restituito una descrizione ArcGIS.")
+
+    def scale(value: Any) -> float | None:
+        return float(value) if isinstance(value, (int, float)) and value > 0 else None
+
+    capabilities = {c.strip().lower() for c in str(info.get("capabilities") or "").split(",") if c.strip()}
+    layers = [
+        {
+            "name": str(layer["id"]),
+            "title": layer.get("name") or str(layer["id"]),
+            "group": False,
+            "min_scale": scale(layer.get("maxScale")),
+            "max_scale": scale(layer.get("minScale")),
+        }
+        for layer in info.get("layers") or []
+        if isinstance(layer, dict)
+        and isinstance(layer.get("id"), int)
+        and not layer.get("subLayerIds")
+        and layer.get("type") != "Group Layer"
+    ]
+    if kind == "ImageServer":
+        title = str(info.get("name") or "").split("/")[-1] or None
+        layers = [{"name": "0", "title": title, "group": False, "min_scale": None, "max_scale": None}]
+
+    extent, wkid = None, None
+    box = info.get("fullExtent") or info.get("extent")
+    if isinstance(box, dict):
+        sides = [box.get(k) for k in ("xmin", "ymin", "xmax", "ymax")]
+        reference = box.get("spatialReference") or {}
+        wkid = reference.get("latestWkid") or reference.get("wkid")
+        # Un servizio senza dati dà "NaN" come testo.
+        if wkid and all(isinstance(v, (int, float)) and math.isfinite(v) for v in sides):
+            extent = [float(v) for v in sides]  # type: ignore[arg-type]
+    return {
+        "layers": layers,
+        # I server vecchi non dichiarano `capabilities`: un MapServer disegna comunque.
+        "draws": kind != "FeatureServer" and (not capabilities or ("map" if kind == "MapServer" else "image") in capabilities),
+        "extent": extent,
+        "wkid": wkid if extent else None,
+    }
+
+
+def arcgis_check_url(service: str, info: dict[str, Any], layer: dict[str, Any]) -> str:
+    """Immagine di prova di un layer: 64x64 px in EPSG:3857 al centro del servizio, a una scala che il layer disegna.
+
+    Il riquadro resta nel sistema del servizio (``bboxSR``): il server lo riproietta.
+    """
+    extent, wkid = info["extent"], info["wkid"]
+    if not extent:
+        extent, wkid = [12.0, 41.5, 13.0, 42.5], 4326
+    half = check_scale(layer["min_scale"], layer["max_scale"]) * _PIXEL_M * PROBE_TILE_SIZE / 2
+    x, y = (extent[0] + extent[2]) / 2, (extent[1] + extent[3]) / 2
+    if f"EPSG:{wkid}" in _GEOGRAPHIC_CRS:
+        half /= _METERS_PER_DEGREE
+    image = service.endswith("/ImageServer")
+    params = [
+        ("bbox", ",".join(f"{v:.7f}" for v in (x - half, y - half, x + half, y + half))),
+        ("bboxSR", str(wkid)),
+        ("imageSR", "3857"),
+        ("size", f"{PROBE_TILE_SIZE},{PROBE_TILE_SIZE}"),
+        ("format", "png32"),
+        ("transparent", "true"),
+        *([] if image else [("dpi", "96"), ("layers", f"show:{layer['name']}")]),
+        ("f", "image"),
+    ]
+    return f"{service}/{'exportImage' if image else 'export'}?{urlencode(params, safe=',:')}"
+
+
+def _arcgis_services(resources: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Un servizio per indirizzo, nell'ordine della scheda, coi layer nominati dai suoi URL in ``hints``."""
+    services: dict[str, dict[str, Any]] = {}
+    for resource in resources:
+        parsed = parse_arcgis_url(resource["url"])
+        if not parsed:
+            continue
+        entry = services.setdefault(_arcgis_key(parsed["service"]), {**parsed, "hints": []})
+        if parsed["service"].lower().startswith("https://"):
+            entry["service"] = parsed["service"]
+        if parsed["layer"]:
+            entry["hints"].append(parsed["layer"])
+    return list(services.values())
+
+
+def _read_arcgis(service: str, kind: str, timeout: float) -> tuple[str, dict[str, Any], bool]:
+    """Indirizzo che ha risposto (https prima di http, come il plugin), descrizione e CORS."""
+    secure = re.sub(r"^http://", "https://", service, flags=re.IGNORECASE)
+    if secure != service:
+        try:
+            return _read_arcgis(secure, kind, timeout)
+        except (httpx.HTTPError, ValueError):
+            pass
+    data, headers = _fetch(f"{service}?f=json", timeout, origin=GEOLIBRE_ORIGIN)
+    try:
+        info = json.loads(data)
+    except ValueError as exc:
+        raise ValueError("Il servizio non ha restituito JSON.") from exc
+    return service, parse_arcgis_service(info, kind), _cors_ok(headers)
+
+
+def _arcgis_rows(
+    item_id: str,
+    resources: list[dict[str, str]],
+    empty: dict[str, Any],
+    *,
+    title: str | None,
+    record_type: str | None,
+    probe: str | None,
+    probe_limit: int | None,
+    timeout: float,
+) -> list[dict[str, Any]]:
+    from openrndt.search import geolibre_url
+
+    rows: list[dict[str, Any]] = []
+    drawing: Counter[str] = Counter()
+    for entry in _arcgis_services(resources):
+        row_base = {**empty, "service": entry["service"], "kind": "arcgis"}
+        try:
+            service, info, cors = _read_arcgis(entry["service"], entry["type"], timeout)
+        except (httpx.HTTPError, ValueError) as exc:
+            rows.append({**row_base, "error": str(exc) or type(exc).__name__})
+            continue
+        row_base.update(service=service, cors=cors)
+        layers = info["layers"]
+        note = None
+        if not info["draws"]:
+            note = "il servizio dà elementi e non immagini: GeoLibre web non lo apre da un link"
+        elif not cors:
+            note = "il servizio non ha l'intestazione CORS: GeoLibre web non può leggerlo"
+        elif layers:
+            named = next((h for h in entry["hints"] if any(layer["name"] == h for layer in layers)), None)
+            wanted = named or best_matching_layer(title or "", layers)
+            sample = next((layer for layer in layers if layer["name"] == wanted), layers[0])
+            if not wms_draws_3857(arcgis_check_url(service, info, sample), timeout):
+                note = "l'immagine di prova in EPSG:3857 non arriva: GeoLibre web non può mostrarlo"
+        if info["draws"]:
+            drawing.update(layer["name"] for layer in layers)
+            to_probe, skipped = _probe_plan(
+                layers, entry["hints"], title=title, record_type=record_type, probe=probe, probe_limit=probe_limit
+            )
+        else:
+            to_probe, skipped = set(), {}
+        for layer in layers:
+            name = layer["name"]
+            row = {**row_base, "name": name, "title": layer["title"] or title, "note": note}
+            if info["draws"]:
+                row["crs"] = "EPSG:3857"
+            if name in to_probe:
+                row["getmap"], row["getmap_error"] = probe_wms_layer(arcgis_check_url(service, info, layer), timeout)
+            else:
+                row["getmap_error"] = skipped.get(name)
+            if note is None:
+                row["geolibre_url"] = geolibre_url(item_id, [("arcgis", name)])
+            rows.append(row)
+    for row in rows:
+        if row["geolibre_url"] and drawing[row["name"]] > 1:
+            row["geolibre_url"], row["note"] = None, _SAME_ID_NOTE
     return rows
 
 
@@ -1279,6 +1525,16 @@ def tile_cors(url: str, timeout: float) -> tuple[bool | None, str | None]:
     return None, "tile: too-many-redirects"
 
 
+def _map_candidates(rows: list[dict[str, Any]], *, arcgis: bool = False) -> list[dict[str, Any]]:
+    return [
+        r
+        for r in rows
+        if r.get("geolibre_url")
+        and (r["kind"] == "arcgis") is arcgis
+        and (r["kind"] == "wmts" or (r["crs"] == "EPSG:3857" and str(r["service"]).lower().startswith("https://")))
+    ]
+
+
 def pick_map_layer(
     rows: list[dict[str, Any]], resources: list[dict[str, str]], *, title: str | None = None, record_type: str | None = None
 ) -> dict[str, Any] | None:
@@ -1290,20 +1546,20 @@ def pick_map_layer(
     link della scheda (`LAYERS=`…), altrimenti l'unico candidato, altrimenti
     quello col titolo più vicino a quello della scheda; per una scheda di tipo
     ``service`` nessuna scelta per titolo. ``None`` se non c'è un candidato sicuro.
+    I layer ArcGIS REST contano solo se non c'è nessun candidato WMS o WMTS.
     """
-    candidates = [
-        r
-        for r in rows
-        if r.get("geolibre_url")
-        and (r["kind"] == "wmts" or (r["crs"] == "EPSG:3857" and str(r["service"]).lower().startswith("https://")))
-    ]
+    candidates = _map_candidates(rows)
+    if candidates:
+        hints = [h for h in (preselected_name(r["url"]) for r in resources) if h]
+        hit = next((r for h in hints for r in candidates if r["name"] == h), None)
+    else:
+        candidates = _map_candidates(rows, arcgis=True)
+        named = {(_arcgis_key(s["service"]), h) for s in _arcgis_services(resources) for h in s["hints"]}
+        hit = next((r for r in candidates if (_arcgis_key(r["service"]), r["name"]) in named), None)
     if not candidates:
         return None
-    hints = [h for h in (preselected_name(r["url"]) for r in resources) if h]
-    for hint in hints:
-        hit = next((r for r in candidates if r["name"] == hint), None)
-        if hit:
-            return hit
+    if hit:
+        return hit
     if len(candidates) == 1:
         return candidates[0]
     if record_type == "service":
@@ -1316,7 +1572,7 @@ def geolibre_map_url(item_payload: dict[str, Any], *, timeout: float | None = No
     """Indirizzo che apre GeoLibre web con il layer della scheda già sulla mappa.
 
     Legge le capabilities dei WMS e WMTS della scheda (vedi :func:`list_layers`)
-    e sceglie il layer con :func:`pick_map_layer`. ``item_payload`` è la busta
+    e, solo se non danno candidati, i suoi servizi ArcGIS REST; poi sceglie il layer con :func:`pick_map_layer`. ``item_payload`` è la busta
     di :func:`openrndt.item.get_item`. ``None`` se nessun layer è disegnabile
     in GeoLibre web o la scelta non è sicura.
     """
@@ -1327,13 +1583,16 @@ def geolibre_map_url(item_payload: dict[str, Any], *, timeout: float | None = No
     title = source.get("title")
     record_type = source.get("apiso_Type_s")
     resources = extract_resources(item_payload)
-    rows = list_layers(
-        str(item_id), resources, timeout=timeout, title=title if isinstance(title, str) else None
-    )
+    layer_title = title if isinstance(title, str) else None
+    ogc = [r for r in resources if not parse_arcgis_url(r["url"])]
+    rows = list_layers(str(item_id), ogc, timeout=timeout, title=layer_title)
+    if not _map_candidates(rows):
+        rest = [r for r in resources if parse_arcgis_url(r["url"])]
+        rows = list_layers(str(item_id), rest, timeout=timeout, title=layer_title)
     picked = pick_map_layer(
         rows,
         resources,
-        title=title if isinstance(title, str) else None,
+        title=layer_title,
         record_type=record_type if isinstance(record_type, str) else None,
     )
     return picked["geolibre_url"] if picked else None

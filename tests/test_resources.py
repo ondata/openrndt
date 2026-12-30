@@ -1081,3 +1081,196 @@ def test_list_layers_probe_limit_skips_service_and_counts():
     assert not routes[ORTO].called and not routes[DATEVOLO].called
     rows = list_layers("m_amte:s", PCN_RESOURCES, probe="record", probe_limit=2, **kwargs)
     assert [r["getmap"] for r in rows] == ["server-error", "ok"]
+
+
+# --- ArcGIS REST (issue #33) --------------------------------------------------
+
+from openrndt.resources import (  # noqa: E402
+    arcgis_check_url,
+    geolibre_map_url,
+    parse_arcgis_service,
+    parse_arcgis_url,
+)
+
+AG = "https://ag.test/arcgis/rest/services/gpt/alberi/MapServer"
+UTM = {"xmin": 466582.0, "ymin": 4966874.0, "xmax": 668818.0, "ymax": 5156188.0, "spatialReference": {"wkid": 32632}}
+
+
+def _ag_info(*layers, capabilities="Map,Query,Data", **extra):
+    return {
+        "capabilities": capabilities,
+        "fullExtent": UTM,
+        "layers": [{"id": i, "name": n, "subLayerIds": None, "minScale": 0, "maxScale": 0} for i, n in layers],
+        **extra,
+    }
+
+
+def _ag_mock(base: str, info, *, cors=True, image=None) -> respx.Route:
+    headers = CORS if cors else {}
+    respx.get(f"{base}?f=json").mock(return_value=httpx.Response(200, json=info, headers=headers))
+    return respx.get(url__startswith=f"{base}/export").mock(
+        return_value=image or httpx.Response(200, content=_png(64, 64), headers=headers)
+    )
+
+
+def _ag_resources(*urls):
+    return [{"type": "MapServer", "url": u, "source": "links"} for u in urls]
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        (AG, (AG, "MapServer", None)),
+        (f"{AG}/3/", (AG, "MapServer", "3")),
+        ("http://a.it/x/rest/services/y/imageserver?f=json", ("http://a.it/x/rest/services/y/ImageServer", "ImageServer", None)),
+        (f"{AG}/WMSServer?request=GetCapabilities", None),
+        (f"{AG}/WMTS", None),
+        ("https://a.it/arcgis/services/y/MapServer", None),
+    ],
+)
+def test_parse_arcgis_url(url, expected):
+    parsed = parse_arcgis_url(url)
+    assert (parsed and (parsed["service"], parsed["type"], parsed["layer"])) == expected
+
+
+def test_parse_arcgis_service_leaves_and_reversed_scales():
+    info = _ag_info((1, "Foglia"))
+    info["layers"][0].update(minScale=100000, maxScale=1000)
+    info["layers"] += [{"id": 0, "name": "Gruppo", "subLayerIds": [1]}, {"id": 2, "name": "Vuoto", "type": "Group Layer"}]
+    service = parse_arcgis_service(info, "MapServer")
+    (layer,) = service["layers"]
+    # minScale di ArcGIS è la scala più lontana: nei WMS è il massimo
+    assert (layer["name"], layer["min_scale"], layer["max_scale"]) == ("1", 1000.0, 100000.0)
+    assert service["draws"] and service["wkid"] == 32632
+
+
+@pytest.mark.parametrize(
+    ("kind", "capabilities", "draws"),
+    [
+        ("MapServer", "Map,Query", True),
+        ("MapServer", "", True),
+        ("MapServer", "Query", False),
+        ("ImageServer", "Image,Metadata", True),
+        ("FeatureServer", "Query", False),
+        ("FeatureServer", "", False),
+    ],
+)
+def test_parse_arcgis_service_draws(kind, capabilities, draws):
+    assert parse_arcgis_service(_ag_info((0, "x"), capabilities=capabilities), kind)["draws"] is draws
+
+
+def test_parse_arcgis_service_image_server_is_layer_zero():
+    info = {"name": "rischi/connettivita", "capabilities": "Image", "fullExtent": {"xmin": "NaN"}}
+    service = parse_arcgis_service(info, "ImageServer")
+    assert [(layer["name"], layer["title"]) for layer in service["layers"]] == [("0", "connettivita")]
+    assert service["extent"] is None and service["wkid"] is None
+
+
+def test_parse_arcgis_service_error_in_http_200():
+    with pytest.raises(ValueError, match="errore ArcGIS 499: Token Required .*accesso"):
+        parse_arcgis_service({"error": {"code": 499, "message": "Token Required"}}, "MapServer")
+
+
+def test_arcgis_check_url_keeps_service_crs_and_scale():
+    info = _ag_info((4, "x"))
+    info["layers"][0]["minScale"] = 100000
+    service = parse_arcgis_service(info, "MapServer")
+    url = arcgis_check_url(AG, service, service["layers"][0])
+    q = _query(url)
+    assert url.startswith(f"{AG}/export?")
+    assert (q["BBOXSR"], q["IMAGESR"], q["LAYERS"], q["SIZE"], q["F"]) == ("32632", "3857", "show:4", "64,64", "image")
+    x0, y0, x1, y1 = map(float, q["BBOX"].split(","))
+    assert x1 - x0 == pytest.approx(50000 * 0.00028 * 64) and (x0 + x1) / 2 == pytest.approx(567700)
+
+    image = {**service, "extent": [12.0, 42.0, 13.0, 43.0], "wkid": 4326}
+    q = _query(arcgis_check_url("https://a.it/rest/services/y/ImageServer", image, service["layers"][0]))
+    assert "LAYERS" not in q and float(q["BBOX"].split(",")[2]) < 12.51
+
+
+@respx.mock
+def test_list_layers_arcgis_links_and_probe():
+    _ag_mock(AG, _ag_info((0, "Alberi monumentali"), (3, "Filari")))
+    rows = list_layers("r:1", _ag_resources(AG, f"{AG}/3"), timeout=1, title="Filari", probe="record")
+    assert [(r["kind"], r["name"], r["crs"], r["cors"], r["getmap"]) for r in rows] == [
+        ("arcgis", "0", "EPSG:3857", True, None),
+        ("arcgis", "3", "EPSG:3857", True, "ok"),
+    ]
+    assert rows[1]["geolibre_url"].endswith("rndtLayer=r%3A1~arcgis~3")
+
+
+@respx.mock
+def test_list_layers_arcgis_same_id_in_two_services_gives_no_link():
+    other = AG.replace("alberi", "boschi")
+    _ag_mock(AG, _ag_info((0, "Alberi"), (1, "Filari")))
+    _ag_mock(other, _ag_info((0, "Boschi")))
+    features = AG.replace("MapServer", "FeatureServer")
+    _ag_mock(features, _ag_info((1, "Filari"), capabilities="Query"))
+    rows = list_layers("r:1", _ag_resources(AG, other, features), timeout=1)
+    assert [bool(r["geolibre_url"]) for r in rows] == [False, True, False, False]
+    assert "stesso id" in rows[0]["note"] and "stesso id" in rows[2]["note"]
+    assert "elementi" in rows[3]["note"]
+
+
+@respx.mock
+def test_list_layers_arcgis_without_cors_or_image_gives_no_link():
+    _ag_mock(AG, _ag_info((0, "x")), cors=False)
+    (row,) = list_layers("r:1", _ag_resources(AG), timeout=1)
+    assert row["geolibre_url"] is None and "CORS" in row["note"]
+
+    broken = httpx.Response(200, json={"error": {"code": 400, "message": "Unable to draw"}}, headers=CORS)
+    _ag_mock(AG, _ag_info((0, "x")), image=broken)
+    (row,) = list_layers("r:1", _ag_resources(AG), timeout=1, probe="all")
+    assert row["geolibre_url"] is None and "immagine di prova" in row["note"]
+    assert (row["getmap"], row["getmap_error"]) == ("server-error", "errore ArcGIS 400: Unable to draw")
+
+
+@respx.mock
+def test_list_layers_arcgis_tries_https_first():
+    _ag_mock(AG, _ag_info((0, "x")))
+    (row,) = list_layers("r:1", _ag_resources(AG.replace("https", "http")), timeout=1)
+    assert row["service"] == AG and row["geolibre_url"]
+
+
+@respx.mock
+def test_list_layers_arcgis_not_json_is_an_error_row():
+    respx.get(f"{AG}?f=json").mock(return_value=httpx.Response(200, text="<html>"))
+    (row,) = list_layers("r:1", _ag_resources(AG), timeout=1)
+    assert row["name"] is None and row["error"] == "Il servizio non ha restituito JSON."
+
+
+@respx.mock
+def test_geolibre_map_url_arcgis_only_when_nothing_else():
+    payload = {"_id": "r:1", "_source": {"title": "Alberi", "links_s": []}, "links": [{"dctype": "MapServer", "href": AG}]}
+    assert extract_resources(payload)
+    _ag_mock(AG, _ag_info((0, "Alberi")))
+    assert geolibre_map_url(payload, timeout=1).endswith("~arcgis~0")
+
+
+@respx.mock
+def test_geolibre_map_url_prefers_wms_and_does_not_read_arcgis():
+    wms = "https://w.test/wms"
+    respx.get(url__regex=r"https://w\.test/wms\?.*GetCapabilities").mock(
+        return_value=httpx.Response(200, text=_caps("wms_caps_agea2020_rgb.xml"), headers=CORS)
+    )
+    arcgis = respx.get(url__startswith=AG).mock(return_value=httpx.Response(200, json=_ag_info((0, "x")), headers=CORS))
+    respx.get(url__regex=r"https://w\.test/wms\?.*GetMap").mock(return_value=httpx.Response(200, content=_png(64, 64), headers=CORS))
+    payload = {
+        "_id": "r:1",
+        "_source": {"title": "AGEA"},
+        "links": [{"dctype": "MapServer", "href": AG}, {"dctype": "WMS", "href": f"{wms}?service=WMS&request=GetCapabilities"}],
+    }
+    assert "~wms~" in geolibre_map_url(payload, timeout=1)
+    assert not arcgis.called
+
+
+def test_pick_map_layer_arcgis_layer_named_by_its_own_url():
+    from openrndt.resources import pick_map_layer
+
+    def row(service, name):
+        return {"kind": "arcgis", "service": service, "name": name, "title": "x", "crs": "EPSG:3857", "geolibre_url": name}
+
+    other = AG.replace("alberi", "boschi")
+    rows = [row(other, "3"), row(AG, "2"), row(AG, "1")]
+    assert pick_map_layer(rows, _ag_resources(other, f"{AG}/2"), title="")["name"] == "2"
+    wms = {**row("https://w.test/wms", "a"), "kind": "wms"}
+    assert pick_map_layer([wms, *rows], _ag_resources(f"{AG}/2"), title="") is wms
