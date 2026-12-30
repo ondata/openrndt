@@ -35,6 +35,7 @@ Una riga JSON per record con i soli campi ad alto segnale: `id`, `title`,
 `url_http_download_s`, riportati come sono).
 
 ```bash
+# --open dalla 3.18.0; prima: --q "frane AND isOpendata:*"
 openrndt --format compact search --q frane --open --num 30
 ```
 
