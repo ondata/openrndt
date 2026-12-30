@@ -4,6 +4,8 @@ Pagina di origine: <https://geodati.gov.it/geoportale/strumenti/api-rest>
 Data pagina: 12/01/2026 · **Ultima modifica dichiarata: 29/05/2026**
 Copia acquisita: 2026-07-17
 
+> **La pagina è cambiata il 06/11/2026** (vista il 2026-12-30); il testo qui sotto è quello di luglio. Differenze: `dataCategory` e `time` non sono più elencati; ci sono `id` e `modified` («ad es. un upload o un editing, ed è diverso da `apiso_Modified_dt`»); `sort` accetta `relevance` (default), `apiso_Modified_dt` e `title`, gli ultimi due con `:asc` o `:desc`; per `num` «richieste superiori a 5000 record potrebbero non essere eseguite correttamente»; l'operatore predefinito fra i termini è OR; `isOpendata` «se non vuoto è un opendata, da utilizzare con la clausola `_exists_`»; gli esempi hanno il `sort` negli URL.
+
 > Mirror fedele della pagina ufficiale italiana. Le divergenze fra quanto qui documentato e il comportamento reale dell'API sono raccolte in `tmp/bugs-incoerenze.md` e nelle issue del repository. La copia inglese, acquisita il 2026-06-10, è in `rest-api-rndt.md`.
 
 ## Accesso ai dati tramite API REST

@@ -1,5 +1,10 @@
 # LOG
 
+## 2026-12-30 (riverifica delle segnalazioni ad AgID)
+
+- Nuovo `scripts/verifica_segnalazioni.py`: 25 voci con `True` (aperta) o `False` (risolta) e la loro prova. Una prova fallita è NON CONCLUSA, mai RISOLTA; `--tutte` controlla anche che le risolte non tornino.
+- Risolte dalla pagina API del 6 novembre: operatore OR spiegato, nomi dei campi, `modified`, limite di `num`. 16 voci ancora aperte.
+
 ## 2026-12-30 (#48 segnalata ad AgID)
 
 - Inviato il punto 8: 54 schede di 6 enti che con il fileid non si aprono. Aggiornati il documento unico delle segnalazioni (fuori da git) e la tabella di `known-issues.md`.

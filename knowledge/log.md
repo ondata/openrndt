@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* **Update**: [api/known-issues.md](/api/known-issues.md) — riverifica delle segnalazioni, pagina ufficiale del 6 novembre 2026, `scripts/verifica_segnalazioni.py`.
 * **Update**: [api/known-issues.md](/api/known-issues.md) — punto 8 delle segnalazioni ad AgID, `_id` diverso dal fileid: misura sull'intero catalogo (issue #48).
 * **Update**: [api/known-issues.md](/api/known-issues.md) — prefisso IPA da `apiso_Identifier_s`, non dall'`_id` (issue #58).
 * **Update**: [cli/resources.md](/cli/resources.md), [cli/get.md](/cli/get.md), [library/python-api.md](/library/python-api.md) — layer ArcGIS REST, regole del link, misure (issue #33).
