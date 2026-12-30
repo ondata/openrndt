@@ -927,7 +927,8 @@ def get(
         "--map-link/--no-map-link",
         help=(
             "Calcola geolibre_map_url (GeoLibre web col layer della scheda già sulla mappa) leggendo le "
-            "capabilities dei WMS/WMTS. --no-map-link evita queste chiamate di rete."
+            "capabilities dei WMS/WMTS. null: nessun layer trovato in questa scheda, ma la scheda del "
+            "servizio collegato può averne uno. --no-map-link evita queste chiamate di rete."
         ),
     ),
 ) -> None:

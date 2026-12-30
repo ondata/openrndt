@@ -1,5 +1,10 @@
 # LOG
 
+## 2026-12-30 (skill: dal dataset al servizio collegato)
+
+- `geolibre_map_url: null` non vuol dire «nessun layer disegnabile»: skill e help corretti, con la procedura per arrivare alla scheda del servizio.
+- `apiso_OperatesOn_s` è indicizzato e accetta i caratteri jolly: la ricerca inversa dataset → servizi, che la #10 dava per aperta, funziona. Compilato in 2.531 servizi su 3.065; su un campione di 120, 63 portano a una scheda del RNDT.
+
 ## 2026-12-30 (release 3.16.0)
 
 - Mappa di prova per ogni layer WMS (`resources --layers --probe`, #31, PR #54) e nota su `rndtTheme` tolta dal link GeoLibre. Vocabolario IPA rigenerato.
