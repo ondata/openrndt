@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (release 3.17.1)
+
+- Codici IPA che `--ipa` trova davvero (#58, PR #59). Vocabolario rigenerato nella stessa PR.
+
 ## 2026-12-30 (#58: codici IPA dal campo di `--ipa`)
 
 - Il vocabolario contava il prefisso dell'`_id`; ora quello di `apiso_Identifier_s`, su cui filtra `--ipa`. Da 190 a 177 codici, verificati tutti: `--ipa` dà lo stesso numero di `schede`. Fuori 11 schede ARPAV senza prefisso.

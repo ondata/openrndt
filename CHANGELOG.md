@@ -4,7 +4,7 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [3.17.1] - 2026-12-30
 
 Cercando il codice di un ente ora trovi solo codici che funzionano. Prima, per l'Istituto Nazionale di Geofisica e Vulcanologia e per alcune schede di ARPAV, l'elenco proponeva codici che poi non davano nessun risultato, e il codice giusto dell'INGV non compariva.
 
