@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (data della pagina API)
+
+- `scripts/verifica_segnalazioni.py` avvisa se la pagina ufficiale delle API non è più quella del 6 novembre 2026: quella modifica era stata vista solo il 30 dicembre.
+
 ## 2026-12-30 (release 3.18.0)
 
 - `--open` per i soli dati aperti e valori di `--sort` aggiornati (PR #60). Vocabolario IPA non rigenerato: è quello della 3.17.1, stesso giorno.

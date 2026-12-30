@@ -14,6 +14,10 @@ accorgersi se una è tornata.
     uv run python scripts/verifica_segnalazioni.py --tutte
     uv run python scripts/verifica_segnalazioni.py --solo 3 8 # i punti 3 e 8, anche se a False
 
+Alla fine controlla anche la data di «Ultima modifica» della pagina ufficiale
+delle API: se non è più PAGINA_VISTA, la pagina va riletta (può avere novità che
+le prove non guardano), poi si aggiorna la data qui.
+
 Una prova che non va in porto (rete, risposta inattesa) è NON CONCLUSA, mai RISOLTA.
 """
 
@@ -32,6 +36,7 @@ import httpx
 REST = "https://geodati.gov.it/RNDT/rest/metadata"
 CSW = "https://geodati.gov.it/RNDT/csw"
 PAGINA = "https://geodati.gov.it/geoportale/strumenti/api-rest"
+PAGINA_VISTA = "06/11/2026"  # ultima versione letta per intero, il 2026-12-30
 GUIDA_CSW = "https://geodati.gov.it/geoportale/images/struttura/documenti/RNDT_guida_operativa_csw_v1.0.pdf"
 
 client = httpx.Client(timeout=60, headers={"User-Agent": "openrndt-verifica (+https://github.com/ondata/openrndt)"})
@@ -331,6 +336,19 @@ def verifica(s: Segnalazione) -> tuple[str, str]:
     return ("RISOLTA" if s.da_verificare else "ok"), visto
 
 
+def data_pagina() -> str:
+    """Avviso sulla data della pagina delle API rispetto all'ultima letta."""
+    try:
+        trovata = re.search(r"Ultima modifica: (\d{2}/\d{2}/\d{4})", pagina())
+    except (httpx.HTTPError, ValueError) as exc:
+        return f"Pagina delle API: NON CONCLUSA ({type(exc).__name__}: {exc})"[:150]
+    if not trovata:
+        return f"Pagina delle API: NON CONCLUSA (data di ultima modifica non trovata in {PAGINA})"
+    if trovata[1] == PAGINA_VISTA:
+        return f"Pagina delle API: invariata, ultima modifica {PAGINA_VISTA}"
+    return f"Pagina delle API: CAMBIATA il {trovata[1]} (vista quella del {PAGINA_VISTA}): rileggere {PAGINA}, poi aggiornare PAGINA_VISTA"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tutte", action="store_true", help="prova anche le segnalazioni a False")
@@ -359,6 +377,8 @@ def main() -> None:
         if punti:
             print(f"{stato}: {', '.join(punti)} ({invito})")
     print(f"{sum(e == 'aperta' for e, _ in esiti)} aperte su {len(scelte)} provate")
+    if not args.solo:
+        print(data_pagina())
 
 
 if __name__ == "__main__":

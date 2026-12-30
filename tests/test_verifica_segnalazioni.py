@@ -35,3 +35,24 @@ def test_punti_unici_e_risolte_con_nota():
     punti = [s.punto for s in script.SEGNALAZIONI]
     assert len(punti) == len(set(punti))
     assert all(s.nota.startswith("risolta") for s in script.SEGNALAZIONI if not s.da_verificare)
+
+
+@pytest.mark.parametrize(
+    ("testo", "atteso"),
+    [
+        (f"Ultima modifica: {script.PAGINA_VISTA} La ricerca", "invariata"),
+        ("Ultima modifica: 15/01/2027 La ricerca", "CAMBIATA il 15/01/2027"),
+        ("La ricerca", "NON CONCLUSA"),
+    ],
+)
+def test_data_della_pagina(monkeypatch, testo, atteso):
+    monkeypatch.setattr(script, "pagina", lambda: testo)
+    assert atteso in script.data_pagina()
+
+
+def test_pagina_irraggiungibile_non_e_invariata(monkeypatch):
+    def lenta():
+        raise httpx.ReadTimeout("lento")
+
+    monkeypatch.setattr(script, "pagina", lenta)
+    assert "NON CONCLUSA" in script.data_pagina()
