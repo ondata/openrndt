@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (release 3.16.0)
+
+- Mappa di prova per ogni layer WMS (`resources --layers --probe`, #31, PR #54) e nota su `rndtTheme` tolta dal link GeoLibre. Vocabolario IPA rigenerato.
+
 ## 2026-12-24 (CSW: SortBy e guida INSPIRE)
 
 - **Corretta un'affermazione sbagliata**: la INSPIRE Technical Guidance Discovery Services v3.1 (testi 2011 e 2023) non cita l'ordinamento, quindi `SortBy` ignorato non è una non conformità INSPIRE. Il difetto resta, riverificato live: contraddice `CoreSortables: Title, Modified` del GetCapabilities. Corretti `ref/csw-rndt.md`, `ref/rest-api-rndt.md`, `known-issues.md` e la issue #5.

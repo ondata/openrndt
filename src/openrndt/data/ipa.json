@@ -1,6 +1,6 @@
 {
- "generato": "2026-11-02",
- "schede": 23753,
+ "generato": "2026-12-30",
+ "schede": 24089,
  "codici": [
   {
    "codice": "age",
@@ -42,7 +42,7 @@
    "enti": [
     "Regione Emilia-Romagna"
    ],
-   "schede": 1440,
+   "schede": 1455,
    "grafie": [
     "r_emiro"
    ]
@@ -150,7 +150,7 @@
    "enti": [
     "Comune di Firenze"
    ],
-   "schede": 549,
+   "schede": 551,
    "grafie": [
     "c_d612"
    ]
@@ -165,7 +165,7 @@
    "enti": [
     "Provincia Autonoma di Trento"
    ],
-   "schede": 487,
+   "schede": 477,
    "grafie": [
     "p_TN",
     "p_tn"
@@ -196,7 +196,7 @@
    "enti": [
     "Regione Lombardia"
    ],
-   "schede": 462,
+   "schede": 467,
    "grafie": [
     "r_lombar"
    ]
@@ -226,7 +226,7 @@
    "enti": [
     "Agenzia Regionale per la Prevenzione, l'Ambiente e l'Energia dell'Emilia Romagna"
    ],
-   "schede": 383,
+   "schede": 389,
    "grafie": [
     "arpa"
    ]
@@ -302,7 +302,7 @@
    "enti": [
     "Unione di Comuni Valdarno e Valdisieve"
    ],
-   "schede": 266,
+   "schede": 251,
    "grafie": [
     "ucvdavds"
    ]
@@ -365,7 +365,7 @@
    "enti": [
     "Regione Lazio"
    ],
-   "schede": 213,
+   "schede": 223,
    "grafie": [
     "r_lazio"
    ]
@@ -423,7 +423,7 @@
    "categoria": "L18",
    "nome_categoria": "Unioni di Comuni e loro Consorzi e Associazioni",
    "enti": [
-    "Unione Montana dei Comuni del Mugello"
+    "Unione Montana Dei Comuni del Mugello"
    ],
    "schede": 146,
    "grafie": [
@@ -478,6 +478,36 @@
    ]
   },
   {
+   "codice": "r_calabr",
+   "ipa": true,
+   "nome_ipa": "Consiglio regionale della Calabria",
+   "acronimo": "CONSRC",
+   "categoria": "L4",
+   "nome_categoria": "Regioni, Province Autonome e loro Consorzi e Associazioni",
+   "enti": [
+    "Regione Calabria"
+   ],
+   "schede": 110,
+   "grafie": [
+    "r_calabr"
+   ]
+  },
+  {
+   "codice": "c_b648",
+   "ipa": true,
+   "nome_ipa": "Comune di Capannori",
+   "acronimo": "CAPANNORI",
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
+   "enti": [
+    "Comune di Capannori"
+   ],
+   "schede": 107,
+   "grafie": [
+    "c_b648"
+   ]
+  },
+  {
    "codice": "r_abruzz",
    "ipa": true,
    "nome_ipa": "Regione Abruzzo",
@@ -491,21 +521,6 @@
    "schede": 103,
    "grafie": [
     "r_abruzz"
-   ]
-  },
-  {
-   "codice": "c_b648",
-   "ipa": true,
-   "nome_ipa": "Comune di Capannori",
-   "acronimo": "CAPANNORI",
-   "categoria": "L6",
-   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
-   "enti": [
-    "Comune di Capannori"
-   ],
-   "schede": 100,
-   "grafie": [
-    "c_b648"
    ]
   },
   {
@@ -570,18 +585,18 @@
    ]
   },
   {
-   "codice": "udcvs",
+   "codice": "c_i684",
    "ipa": true,
-   "nome_ipa": "Unione Dei Comuni Valle del Savio",
+   "nome_ipa": "Comune di Sesto Fiorentino",
    "acronimo": null,
-   "categoria": "L18",
-   "nome_categoria": "Unioni di Comuni e loro Consorzi e Associazioni",
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
    "enti": [
-    "Unione Dei Comuni Valle del Savio"
+    "Comune di Sesto Fiorentino"
    ],
-   "schede": 74,
+   "schede": 76,
    "grafie": [
-    "udcvs"
+    "c_i684"
    ]
   },
   {
@@ -594,9 +609,24 @@
    "enti": [
     "Comune di Livorno"
    ],
-   "schede": 71,
+   "schede": 74,
    "grafie": [
     "c_e625"
+   ]
+  },
+  {
+   "codice": "udcvs",
+   "ipa": true,
+   "nome_ipa": "Unione Dei Comuni Valle del Savio",
+   "acronimo": null,
+   "categoria": "L18",
+   "nome_categoria": "Unioni di Comuni e loro Consorzi e Associazioni",
+   "enti": [
+    "Unione Dei Comuni Valle del Savio"
+   ],
+   "schede": 74,
+   "grafie": [
+    "udcvs"
    ]
   },
   {
@@ -660,6 +690,21 @@
    ]
   },
   {
+   "codice": "avepa",
+   "ipa": true,
+   "nome_ipa": "Agenzia veneta per i pagamenti - AVEPA",
+   "acronimo": "AVEPA",
+   "categoria": "L21",
+   "nome_categoria": "Agenzie Regionali per le Erogazioni in Agricoltura",
+   "enti": [
+    "Agenzia veneta per i pagamenti - AVEPA"
+   ],
+   "schede": 49,
+   "grafie": [
+    "avepa"
+   ]
+  },
+  {
    "codice": "p_ar",
    "ipa": true,
    "nome_ipa": "Provincia di Arezzo",
@@ -672,6 +717,21 @@
    "schede": 47,
    "grafie": [
     "p_AR"
+   ]
+  },
+  {
+   "codice": "p_rn",
+   "ipa": true,
+   "nome_ipa": "Provincia di Rimini",
+   "acronimo": null,
+   "categoria": "L5",
+   "nome_categoria": "Province e loro Consorzi e Associazioni",
+   "enti": [
+    "Provincia di Rimini"
+   ],
+   "schede": 47,
+   "grafie": [
+    "p_rn"
    ]
   },
   {
@@ -721,21 +781,6 @@
    ]
   },
   {
-   "codice": "avepa",
-   "ipa": true,
-   "nome_ipa": "Agenzia veneta per i pagamenti - AVEPA",
-   "acronimo": "AVEPA",
-   "categoria": "L21",
-   "nome_categoria": "Agenzie Regionali per le Erogazioni in Agricoltura",
-   "enti": [
-    "Agenzia veneta per i pagamenti - AVEPA"
-   ],
-   "schede": 35,
-   "grafie": [
-    "avepa"
-   ]
-  },
-  {
    "codice": "r_molise",
    "ipa": true,
    "nome_ipa": "Regione Molise",
@@ -746,6 +791,22 @@
    "schede": 35,
    "grafie": [
     "r_molise"
+   ]
+  },
+  {
+   "codice": "c_f205",
+   "ipa": true,
+   "nome_ipa": "Comune di Milano",
+   "acronimo": null,
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
+   "enti": [
+    "Comune di Milano"
+   ],
+   "schede": 34,
+   "grafie": [
+    "C_F205",
+    "c_f205"
    ]
   },
   {
@@ -794,6 +855,21 @@
    ]
   },
   {
+   "codice": "cmrc",
+   "ipa": true,
+   "nome_ipa": "Citta' Metropolitana di Roma Capitale",
+   "acronimo": "CMR",
+   "categoria": "L45",
+   "nome_categoria": "Citta' Metropolitane",
+   "enti": [
+    "Città Metropolitana di Roma Capitale"
+   ],
+   "schede": 30,
+   "grafie": [
+    "cmrc"
+   ]
+  },
+  {
    "codice": "p_pi",
    "ipa": true,
    "nome_ipa": "Provincia di Pisa",
@@ -806,6 +882,21 @@
    "schede": 28,
    "grafie": [
     "p_PI"
+   ]
+  },
+  {
+   "codice": "inogs",
+   "ipa": true,
+   "nome_ipa": "Istituto Nazionale di Oceanografia e di Geofisica Sperimentale - OGS",
+   "acronimo": "OGS",
+   "categoria": "C8",
+   "nome_categoria": "Enti e Istituzioni di Ricerca Pubblici",
+   "enti": [
+    "Istituto Nazionale di Oceanografia e di Geofisica Sperimentale - OGS"
+   ],
+   "schede": 27,
+   "grafie": [
+    "INOGS"
    ]
   },
   {
@@ -990,18 +1081,18 @@
    ]
   },
   {
-   "codice": "inogs",
+   "codice": "c_b563",
    "ipa": true,
-   "nome_ipa": "Istituto Nazionale di Oceanografia e di Geofisica Sperimentale - OGS",
-   "acronimo": "OGS",
-   "categoria": "C8",
-   "nome_categoria": "Enti e Istituzioni di Ricerca Pubblici",
+   "nome_ipa": "Comune di Camposampiero",
+   "acronimo": null,
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
    "enti": [
-    "Istituto Nazionale di Oceanografia e di Geofisica Sperimentale - OGS"
+    "Comune di Camposampiero"
    ],
    "schede": 15,
    "grafie": [
-    "INOGS"
+    "c_b563"
    ]
   },
   {
@@ -1033,34 +1124,18 @@
    ]
   },
   {
-   "codice": "c_b563",
+   "codice": "c_g825",
    "ipa": true,
-   "nome_ipa": "Comune di Camposampiero",
+   "nome_ipa": "Comune di Pontassieve",
    "acronimo": null,
    "categoria": "L6",
    "nome_categoria": "Comuni e loro Consorzi e Associazioni",
    "enti": [
-    "Comune di Camposampiero"
+    "Comune di Pontassieve"
    ],
    "schede": 14,
    "grafie": [
-    "c_b563"
-   ]
-  },
-  {
-   "codice": "c_f205",
-   "ipa": true,
-   "nome_ipa": "Comune di Milano",
-   "acronimo": null,
-   "categoria": "L6",
-   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
-   "enti": [
-    "Comune di Milano"
-   ],
-   "schede": 14,
-   "grafie": [
-    "C_F205",
-    "c_f205"
+    "c_g825"
    ]
   },
   {
@@ -1076,21 +1151,6 @@
    "schede": 14,
    "grafie": [
     "c_l833"
-   ]
-  },
-  {
-   "codice": "cmrc",
-   "ipa": true,
-   "nome_ipa": "Citta' Metropolitana di Roma Capitale",
-   "acronimo": "CMR",
-   "categoria": "L45",
-   "nome_categoria": "Citta' Metropolitane",
-   "enti": [
-    "Città Metropolitana di Roma Capitale"
-   ],
-   "schede": 14,
-   "grafie": [
-    "cmrc"
    ]
   },
   {
@@ -1422,6 +1482,21 @@
    ]
   },
   {
+   "codice": "c_b524",
+   "ipa": true,
+   "nome_ipa": "Comune di Campodarsego",
+   "acronimo": null,
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
+   "enti": [
+    "Comune di Campodarsego"
+   ],
+   "schede": 10,
+   "grafie": [
+    "c_b524"
+   ]
+  },
+  {
    "codice": "c_h109",
    "ipa": true,
    "nome_ipa": "Comune di Quarrata",
@@ -1437,33 +1512,18 @@
    ]
   },
   {
-   "codice": "c_i684",
+   "codice": "c_h893",
    "ipa": true,
-   "nome_ipa": "Comune di Sesto Fiorentino",
+   "nome_ipa": "Comune di San Giorgio delle Pertiche",
    "acronimo": null,
    "categoria": "L6",
    "nome_categoria": "Comuni e loro Consorzi e Associazioni",
    "enti": [
-    "Comune di Sesto Fiorentino"
+    "Comune di San Giorgio delle Pertiche"
    ],
    "schede": 10,
    "grafie": [
-    "c_i684"
-   ]
-  },
-  {
-   "codice": "r_calabr",
-   "ipa": true,
-   "nome_ipa": "Consiglio regionale della Calabria",
-   "acronimo": "CONSRC",
-   "categoria": "L4",
-   "nome_categoria": "Regioni, Province Autonome e loro Consorzi e Associazioni",
-   "enti": [
-    "Regione Calabria"
-   ],
-   "schede": 10,
-   "grafie": [
-    "r_calabr"
+    "c_h893"
    ]
   },
   {
@@ -1527,6 +1587,21 @@
    ]
   },
   {
+   "codice": "c_e715",
+   "ipa": true,
+   "nome_ipa": "Comune di Lucca",
+   "acronimo": null,
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
+   "enti": [
+    "Comune di Lucca"
+   ],
+   "schede": 8,
+   "grafie": [
+    "c_e715"
+   ]
+  },
+  {
    "codice": "c_g587",
    "ipa": true,
    "nome_ipa": "Comune di Piazzola Sul Brenta",
@@ -1554,21 +1629,6 @@
    "schede": 8,
    "grafie": [
     "c_h199"
-   ]
-  },
-  {
-   "codice": "c_h893",
-   "ipa": true,
-   "nome_ipa": "Comune di San Giorgio delle Pertiche",
-   "acronimo": null,
-   "categoria": "L6",
-   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
-   "enti": [
-    "Comune di San Giorgio delle Pertiche"
-   ],
-   "schede": 8,
-   "grafie": [
-    "c_h893"
    ]
   },
   {
@@ -1642,21 +1702,6 @@
    "schede": 7,
    "grafie": [
     "aiifp_"
-   ]
-  },
-  {
-   "codice": "c_e715",
-   "ipa": true,
-   "nome_ipa": "Comune di Lucca",
-   "acronimo": null,
-   "categoria": "L6",
-   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
-   "enti": [
-    "Comune di Lucca"
-   ],
-   "schede": 7,
-   "grafie": [
-    "c_e715"
    ]
   },
   {
@@ -1747,6 +1792,21 @@
    "schede": 6,
    "grafie": [
     "c_d255"
+   ]
+  },
+  {
+   "codice": "c_g229",
+   "ipa": true,
+   "nome_ipa": "Comune di Paese",
+   "acronimo": null,
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
+   "enti": [
+    "Comune di Paese"
+   ],
+   "schede": 6,
+   "grafie": [
+    "c_g229"
    ]
   },
   {
@@ -2277,6 +2337,21 @@
    ]
   },
   {
+   "codice": "c_e684",
+   "ipa": true,
+   "nome_ipa": "Comune di Loreggia",
+   "acronimo": null,
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
+   "enti": [
+    "Comune di Loreggia"
+   ],
+   "schede": 2,
+   "grafie": [
+    "c_e684"
+   ]
+  },
+  {
    "codice": "r_marche",
    "ipa": true,
    "nome_ipa": "Regione Marche",
@@ -2289,6 +2364,21 @@
    "schede": 2,
    "grafie": [
     "r_marche"
+   ]
+  },
+  {
+   "codice": "060d7daf8df841bfbed78ea4cea724f9",
+   "ipa": false,
+   "nome_ipa": null,
+   "acronimo": null,
+   "categoria": null,
+   "nome_categoria": null,
+   "enti": [
+    "Istituto Nazionale di Geofisica e Vulcanologia - INGV"
+   ],
+   "schede": 1,
+   "grafie": [
+    "060d7daf8df841bfbed78ea4cea724f9"
    ]
   },
   {
@@ -2485,21 +2575,6 @@
    ]
   },
   {
-   "codice": "c_b524",
-   "ipa": true,
-   "nome_ipa": "Comune di Campodarsego",
-   "acronimo": null,
-   "categoria": "L6",
-   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
-   "enti": [
-    "Comune di Campodarsego"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c_b524"
-   ]
-  },
-  {
    "codice": "c_c553",
    "ipa": true,
    "nome_ipa": "Comune di Cervia",
@@ -2605,21 +2680,6 @@
    ]
   },
   {
-   "codice": "c_e684",
-   "ipa": true,
-   "nome_ipa": "Comune di Loreggia",
-   "acronimo": null,
-   "categoria": "L6",
-   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
-   "enti": [
-    "Comune di Loreggia"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c_e684"
-   ]
-  },
-  {
    "codice": "c_f367",
    "ipa": true,
    "nome_ipa": "Comune di Montjovet",
@@ -2665,18 +2725,33 @@
    ]
   },
   {
-   "codice": "c_g229",
+   "codice": "c_g420",
    "ipa": true,
-   "nome_ipa": "Comune di Paese",
+   "nome_ipa": "Comune di Pelago",
    "acronimo": null,
    "categoria": "L6",
    "nome_categoria": "Comuni e loro Consorzi e Associazioni",
    "enti": [
-    "Comune di Paese"
+    "Comune di Pelago"
    ],
    "schede": 1,
    "grafie": [
-    "c_g229"
+    "c_g420"
+   ]
+  },
+  {
+   "codice": "c_h635",
+   "ipa": true,
+   "nome_ipa": "Comune di Rufina",
+   "acronimo": null,
+   "categoria": "L6",
+   "nome_categoria": "Comuni e loro Consorzi e Associazioni",
+   "enti": [
+    "Comune di Rufina"
+   ],
+   "schede": 1,
+   "grafie": [
+    "c_h635"
    ]
   },
   {
@@ -2707,6 +2782,36 @@
    "schede": 1,
    "grafie": [
     "c_l934"
+   ]
+  },
+  {
+   "codice": "eecf7fce078e4bed8cf4e339674ea762",
+   "ipa": false,
+   "nome_ipa": null,
+   "acronimo": null,
+   "categoria": null,
+   "nome_categoria": null,
+   "enti": [
+    "Istituto Nazionale di Geofisica e Vulcanologia - INGV"
+   ],
+   "schede": 1,
+   "grafie": [
+    "eecf7fce078e4bed8cf4e339674ea762"
+   ]
+  },
+  {
+   "codice": "f536d1fb00284130ad9054820f21c5d1",
+   "ipa": false,
+   "nome_ipa": null,
+   "acronimo": null,
+   "categoria": null,
+   "nome_categoria": null,
+   "enti": [
+    "Istituto Nazionale di Geofisica e Vulcanologia - INGV"
+   ],
+   "schede": 1,
+   "grafie": [
+    "f536d1fb00284130ad9054820f21c5d1"
    ]
   },
   {

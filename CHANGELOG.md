@@ -4,7 +4,7 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [3.16.0] - 2026-12-30
 
 Ora puoi sapere se i layer di un servizio di mappe si vedono davvero. Un servizio può rispondere ed elencare i suoi layer, e poi non disegnarne nessuno: chiedendo l'elenco dei layer di una scheda, per ciascuno arriva anche l'esito di una piccola mappa di prova, con il messaggio d'errore del server quando non la disegna. Di default si prova solo il layer della scheda; su richiesta tutti i layer del servizio, utile per dire a un ente quali non funzionano. Se i layer da provare sono più di 20 la prova non parte da sola: ti viene detto quanti sono e scegli tu.
 
@@ -12,6 +12,14 @@ Ora puoi sapere se i layer di un servizio di mappe si vedono davvero. Un servizi
 
 - **`resources --layers --probe record|all|none`** (issue #31): GetMap di prova sui layer WMS, esito in `getmap` (`ok`, `server-error`, `no-response`, `null` se non provato) e `getmap_error`. `record` (default) prova i layer della scheda, tutti per una scheda di servizio; `all` tutti; `none` nessuno. Senza `--probe`, un servizio con più di 20 layer da provare non viene provato: un avviso su stderr dice quanti sono e `--probe record` li prova tutti. La scala della prova sta dentro `Min/MaxScaleDenominator` del layer: fuori scala un layer rotto darebbe un'immagine vuota.
 - **Libreria**: `list_layers(probe=, record_type=, probe_limit=)`, `wms_getmap_check_url`, `probe_wms_layer`; `parse_wms_capabilities` dà `min_scale` e `max_scale` per layer.
+
+### Changed
+
+- **Vocabolario dei codici IPA** rigenerato: gli enti con schede nel catalogo passano da 183 a 190, anagrafica IPA aggiornata.
+
+### Fixed
+
+- **Link GeoLibre con un tema INSPIRE**: tolta la nota secondo cui il plugin cerca il tema solo con il nome italiano. Dalla versione 0.5.3 il plugin ne cerca tutte le forme, come la CLI.
 
 ## [3.15.0] - 2026-11-08
 
