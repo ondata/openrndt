@@ -805,7 +805,6 @@
    ],
    "schede": 34,
    "grafie": [
-    "C_F205",
     "c_f205"
    ]
   },
@@ -2307,6 +2306,21 @@
    ]
   },
   {
+   "codice": "ingv",
+   "ipa": true,
+   "nome_ipa": "Istituto Nazionale di Geofisica e Vulcanologia - INGV",
+   "acronimo": null,
+   "categoria": "C8",
+   "nome_categoria": "Enti e Istituzioni di Ricerca Pubblici",
+   "enti": [
+    "Istituto Nazionale di Geofisica e Vulcanologia - INGV"
+   ],
+   "schede": 3,
+   "grafie": [
+    "ingv"
+   ]
+  },
+  {
    "codice": "ucp_ar",
    "ipa": true,
    "nome_ipa": "Unione dei Comuni del Pratomagno",
@@ -2367,21 +2381,6 @@
    ]
   },
   {
-   "codice": "060d7daf8df841bfbed78ea4cea724f9",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "Istituto Nazionale di Geofisica e Vulcanologia - INGV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "060d7daf8df841bfbed78ea4cea724f9"
-   ]
-  },
-  {
    "codice": "agid",
    "ipa": true,
    "nome_ipa": "Agenzia per L'Italia Digitale",
@@ -2392,21 +2391,6 @@
    "schede": 1,
    "grafie": [
     "agid"
-   ]
-  },
-  {
-   "codice": "arpa_ve_trix2008",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "arpa_ve_TRIX2008"
    ]
   },
   {
@@ -2422,126 +2406,6 @@
    "schede": 1,
    "grafie": [
     "arpav_ve"
-   ]
-  },
-  {
-   "codice": "c0201030_concinquinanteco",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "Agenzia Regionale per la Protezione dell'Ambiente del Veneto"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c0201030_ConcInquinanteCO"
-   ]
-  },
-  {
-   "codice": "c0507251_rpercterbmais",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c0507251_RPercTerbMais"
-   ]
-  },
-  {
-   "codice": "c0507261_rpercnicomais",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c0507261_RPercNicoMais"
-   ]
-  },
-  {
-   "codice": "c0507271_rperccloramais",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c0507271_RPercCloraMais"
-   ]
-  },
-  {
-   "codice": "c0507281_rperccloravite",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c0507281_RPercCloraVite"
-   ]
-  },
-  {
-   "codice": "c0507291_erospot",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c0507291_ErosPot"
-   ]
-  },
-  {
-   "codice": "c0507301_erosatt",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c0507301_ErosAtt"
-   ]
-  },
-  {
-   "codice": "c0901013_brillanzacielonot",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "c0901013_BrillanzaCieloNot"
    ]
   },
   {
@@ -2785,36 +2649,6 @@
    ]
   },
   {
-   "codice": "eecf7fce078e4bed8cf4e339674ea762",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "Istituto Nazionale di Geofisica e Vulcanologia - INGV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "eecf7fce078e4bed8cf4e339674ea762"
-   ]
-  },
-  {
-   "codice": "f536d1fb00284130ad9054820f21c5d1",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "Istituto Nazionale di Geofisica e Vulcanologia - INGV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "f536d1fb00284130ad9054820f21c5d1"
-   ]
-  },
-  {
    "codice": "p_va",
    "ipa": true,
    "nome_ipa": "Provincia di Varese",
@@ -2827,36 +2661,6 @@
    "schede": 1,
    "grafie": [
     "p_va"
-   ]
-  },
-  {
-   "codice": "trix2017",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "TRIX2017"
-   ]
-  },
-  {
-   "codice": "trix2018r",
-   "ipa": false,
-   "nome_ipa": null,
-   "acronimo": null,
-   "categoria": null,
-   "nome_categoria": null,
-   "enti": [
-    "ARPAV"
-   ],
-   "schede": 1,
-   "grafie": [
-    "TRIX2018R"
    ]
   }
  ]

@@ -63,3 +63,35 @@ def test_registry_text_from_release_drops_crlf():
             return type("R", (), {"content": REGISTRY.replace("\n", "\r\n").encode(), "raise_for_status": lambda self: None})()
 
     assert builder.registry_text(Client(), None) == REGISTRY
+
+
+def test_scan_takes_prefix_from_the_field_ipa_filters_on():
+    # Id senza prefisso nel catalogo ma con `ingv:` nel metadato; id ARPAV senza prefisso in nessuno dei due (#58).
+    records = [
+        ("c_l219:1", "c_l219:1", "Comune di Torino"),
+        ("060d7daf8df8", "ingv:https://data.ingv.it/388.xml", "INGV"),
+        ("TRIX2017", "TRIX2017", "ARPAV"),
+    ]
+    results = [{"id": i, "_source": {"apiso_Identifier_s": f, "EnteResponsabile_s": e}} for i, f, e in records]
+
+    class Client:
+        def get(self, url, params):
+            payload = {"total": len(results), "results": results}
+            return type("R", (), {"json": lambda self: payload, "raise_for_status": lambda self: None})()
+
+    rows = builder.scan(Client())
+    assert [prefix for _, prefix, _ in rows] == ["c_l219", "ingv", ""]
+
+
+def test_build_makes_no_code_for_records_without_prefix():
+    rows = [("060d7daf", "ingv", "INGV"), ("TRIX2017", "", "ARPAV")]
+    vocabulary = builder.build(rows, builder.ipa_registry(REGISTRY))
+    assert [(c["codice"], c["schede"]) for c in vocabulary["codici"]] == [("ingv", 1)]
+    assert vocabulary["schede"] == 2
+
+
+def test_packaged_vocabulary_has_only_prefixes_from_ids_with_colon():
+    from openrndt.ipa import find_ipa, ipa_vocabulary
+
+    assert [c["codice"] for c in find_ipa("vulcanologia")] == ["ingv"]
+    assert "trix2017" not in {c["codice"] for c in ipa_vocabulary()}

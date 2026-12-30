@@ -4,6 +4,14 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Unreleased]
+
+Cercando il codice di un ente ora trovi solo codici che funzionano. Prima, per l'Istituto Nazionale di Geofisica e Vulcanologia e per alcune schede di ARPAV, l'elenco proponeva codici che poi non davano nessun risultato, e il codice giusto dell'INGV non compariva.
+
+### Fixed
+
+- **`discover --what ipa`** (issue #58): i codici vengono dal campo su cui filtra `--ipa` (`apiso_Identifier_s`), non dall'id del catalogo. L'INGV è `ingv`, con 3 schede, al posto di tre codici inesistenti; tolti gli 11 codici ricavati da schede ARPAV senza prefisso, che si trovano con `--org ARPAV`. Il vocabolario passa da 190 a 177 codici, e ognuno dà con `--ipa` il numero di schede indicato.
+
 ## [3.17.0] - 2026-12-30
 
 Ora puoi vedere sulla mappa anche i dati pubblicati con ArcGIS, il programma usato da molte regioni e agenzie ambientali. Prima, se una scheda aveva solo un servizio di questo tipo, l'elenco dei layer restava vuoto e il link alla mappa mancava, come per gli alberi monumentali della Lombardia. Ora l'elenco c'è, ogni layer che si può mostrare ha il suo link, e per gli altri viene detto il motivo.

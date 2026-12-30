@@ -1,6 +1,8 @@
 """Rigenera `src/openrndt/data/ipa.json`, il vocabolario dei codici IPA presenti nel RNDT (#38), e la copia dell'anagrafica IPA nel pacchetto (#44).
 
-Il prefisso dell'id di ogni scheda è il codice IPA dell'ente titolare. Lo script
+Il prefisso dell'identificativo di ogni scheda è il codice IPA dell'ente titolare. Si legge
+da `apiso_Identifier_s`, il campo su cui filtra `--ipa`: l'id del catalogo a volte non ha il
+prefisso (#58). Una scheda senza prefisso nemmeno lì non dà un codice. Lo script
 scorre l'intero catalogo (circa 24.000 schede, 5 minuti, 1,2 GB: ogni risposta
 porta l'XML della scheda), conta le schede per prefisso in minuscolo e ci
 aggiunge nome, acronimo e categoria dall'anagrafica IPA verificata che il workflow
@@ -42,6 +44,12 @@ REGISTRY_COLUMNS = ["codice_ipa", "denominazione", "acronimo", "categoria", "nom
 UA = {"User-Agent": "openrndt-build-ipa (+https://github.com/ondata/openrndt)"}
 
 
+def prefix_of(identifier: object) -> str:
+    """Quello che precede i due punti, vuoto se non ci sono: `--ipa` trova solo gli identificativi `codice:…`."""
+    text = identifier if isinstance(identifier, str) else ""
+    return text.split(":")[0] if ":" in text else ""
+
+
 def scan(client: httpx.Client) -> list[tuple[str, str, str]]:
     """Id, prefisso ed ente responsabile di ogni scheda del catalogo."""
     rows: list[tuple[str, str, str]] = []
@@ -62,7 +70,8 @@ def scan(client: httpx.Client) -> list[tuple[str, str, str]]:
         total = data["total"]["value"] if isinstance(data["total"], dict) else data["total"]
         for res in data.get("results", []):
             ident = res.get("id") or ""
-            rows.append((ident, ident.split(":")[0], (res.get("_source") or {}).get("EnteResponsabile_s") or ""))
+            source = res.get("_source") or {}
+            rows.append((ident, prefix_of(source.get("apiso_Identifier_s")), source.get("EnteResponsabile_s") or ""))
         print(f"{min(start + PAGE - 1, total)} di {total}, {time.time() - t0:.0f}s", file=sys.stderr)
         start += PAGE
     if len({r[0] for r in rows}) != total:
@@ -96,6 +105,8 @@ def build(rows: list[tuple[str, str, str]], ipa: dict[str, dict[str, str]]) -> d
     spellings: dict[str, set[str]] = defaultdict(set)
     enti: dict[str, Counter[str]] = defaultdict(Counter)
     for _, prefix, ente in rows:
+        if not prefix:
+            continue
         code = prefix.lower()
         count[code] += 1
         spellings[code].add(prefix)
@@ -143,6 +154,7 @@ def main() -> None:
     REGISTRY_OUT.write_bytes(gzip.compress(text.encode("utf-8"), compresslevel=9, mtime=0))
     valid = sum(c["ipa"] for c in vocabulary["codici"])
     print(f"{OUT}: {len(vocabulary['codici'])} codici ({valid} nell'Indice PA), {vocabulary['schede']} schede")
+    print(f"schede senza prefisso, fuori dal vocabolario: {sum(not prefix for _, prefix, _ in rows)}")
     print(f"{REGISTRY_OUT}: {text.count(chr(10)) - 1} enti, {REGISTRY_OUT.stat().st_size} byte")
 
 
