@@ -20,7 +20,7 @@ compatibility: >
   accetta `--raw`, dalla 3.3.1 `get`, `resources` e `search --id` accettano un
   UUID senza prefisso, dalla 3.4.0 le parole di `--q` sono unite in AND, dalla
   3.5.0 gli output portano `geolibre_url`, dalla 3.15.0 ci sono `--inspire-theme`
-  e `--inspire-cluster`, dalla 3.16.0 `resources --layers --probe`, dalla 3.17.0 i layer ArcGIS REST: con una CLI precedente le ricette che li usano falliscono.
+  e `--inspire-cluster`, dalla 3.16.0 `resources --layers --probe`, dalla 3.17.0 i layer ArcGIS REST, dalla 3.18.0 `--open`: con una CLI precedente le ricette che li usano falliscono.
   Installazione: `uv tool install openrndt` (da PyPI) oppure `uvx openrndt`.
 metadata:
   author: ondata
@@ -139,6 +139,7 @@ Filtri principali:
 | `--data-category`   | categoria ISO 19115 (es. `planningCadastre`)                |
 | `--inspire-theme`   | tema INSPIRE per codice o nome, tutte le forme del catalogo (`hy,ps`); solo dataset e serie |
 | `--inspire-cluster` | cluster di temi INSPIRE (`mare-atmosfera`); elenco: `discover --what inspire_themes` |
+| `--open` | solo le schede dichiarate open data (`isOpendata` non vuoto) |
 | `--org`             | ente responsabile (`EnteResponsabile_s`) che contiene il testo, case-insensitive; le sigle (`arpae`) non bastano, su zero risultati la CLI propone il nome per esteso |
 | `--org-exact`       | ente responsabile, confronto esatto e case-sensitive su `EnteResponsabile_s` |
 | `--ipa`             | codice IPA dell'ente titolare (prefisso dell'id), senza maiuscole, più codici con la virgola; trova anche le schede senza ente responsabile e tutte le grafie del nome. Il codice da `discover --what ipa --match <nome o sigla>` (dalla CLI 3.9.0) |
@@ -175,7 +176,7 @@ openrndt search --ipa r_sicili
 openrndt search --org "regione siciliana"                       # se il codice non c'è
 
 # Solo open data (isOpendata contiene la licenza, non un booleano)
-openrndt search --q "isOpendata:*"                    # dichiarati open data: 16.759
+openrndt search --open                                # dichiarati open data: 16.885 (prima della 3.18.0: --q "isOpendata:*")
 openrndt search --q "isOpendata:\"CC BY 4.0\""        # licenza specifica: 10.534
 
 # Per tema INSPIRE
@@ -282,7 +283,7 @@ massiva. Controlla `addresstype` (`hamlet`, `village`, …) e il nome del comune
 risultato: toponimi uguali in regioni diverse sono frequenti. Se serve il perimetro
 ufficiale di una località, la fonte è ISTAT (località abitate), non OSM.
 
-**`--sort` che dà errore HTTP**: la CLI ricorda su stderr i campi ordinabili (solo `title` e `apiso_Modified_dt`, forma `campo:asc|desc`; `dateAscending`/`dateDescending`/`relevance` sono ignorati). Un campo sconosciuto (`--sort description`) non dà errore: viene ignorato in silenzio e l'ordine resta quello del no-sort, quindi controlla che i primi id cambino davvero. Non insistere sul campo: filtra lato server e ordina lato client (vedi `search-syntax.md`).
+**`--sort` che dà errore HTTP**: la CLI ricorda su stderr i campi ordinabili (solo `title` e `apiso_Modified_dt`, forma `campo:asc|desc`; `dateAscending`/`dateDescending` sono ignorati, `relevance` è l'ordine predefinito). Un campo sconosciuto (`--sort description`) non dà errore: viene ignorato in silenzio e l'ordine resta quello del no-sort, quindi controlla che i primi id cambino davvero. Non insistere sul campo: filtra lato server e ordina lato client (vedi `search-syntax.md`).
 
 ---
 

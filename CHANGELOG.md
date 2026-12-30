@@ -4,6 +4,19 @@ Tutte le modifiche rilevanti di questo progetto sono documentate qui.
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.0.0/); il progetto segue [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Unreleased]
+
+Ora puoi cercare solo i dati aperti, aggiungendo `--open` a qualsiasi ricerca. La regola è quella che AgID ha scritto nella pagina ufficiale a novembre: una scheda è open data se l'ente lo ha dichiarato nel campo apposito. Oggi sono 16.885 schede su 24.089. Il filtro passa anche nel link che apre la ricerca sulla mappa.
+
+### Added
+
+- **`--open`** su `search` e `footprints`: solo le schede con `isOpendata` non vuoto (`_exists_:isOpendata`), la stessa regola del campo `open` negli output. Nel link GeoLibre diventa `rndtOpen=1`. Chi dichiara la licenza solo nei vincoli d'uso resta fuori.
+- **Libreria**: `search(open_data=)` e `geolibre_search_url(open_data=)`.
+
+### Fixed
+
+- **`discover --what sort_values`**: aggiunti `title:asc` e `title:desc`; `relevance` è l'ordine predefinito, non un valore ignorato; `dateDescending` e `dateAscending` non sono più nella pagina ufficiale.
+
 ## [3.17.1] - 2026-12-30
 
 Cercando il codice di un ente ora trovi solo codici che funzionano. Prima, per l'Istituto Nazionale di Geofisica e Vulcanologia e per alcune schede di ARPAV, l'elenco proponeva codici che poi non davano nessun risultato, e il codice giusto dell'INGV non compariva.

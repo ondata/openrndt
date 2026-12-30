@@ -35,7 +35,7 @@ Una riga JSON per record con i soli campi ad alto segnale: `id`, `title`,
 `url_http_download_s`, riportati come sono).
 
 ```bash
-openrndt --format compact search --q "frane AND isOpendata:*" --num 30
+openrndt --format compact search --q frane --open --num 30
 ```
 
 - `resources` elenca i tipi di servizio/download fruibili (`WMS`, `WFS`,

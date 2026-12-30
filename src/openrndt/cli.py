@@ -125,7 +125,7 @@ def _http_error(exc: httpx.HTTPError, *, sort: str | None = None) -> NoReturn:
             typer.echo(
                 "Se l'errore riguarda --sort: su RNDT ordinano solo `title` e "
                 "`apiso_Modified_dt` (forma campo:asc|desc); `dateAscending`, "
-                "`dateDescending` e `relevance` sono ignorati. "
+                "`dateDescending` sono ignorati, `relevance` è l'ordine predefinito. "
                 "Vedi `discover --what sort_values`.",
                 err=True,
             )
@@ -197,7 +197,8 @@ def _cli_prefix() -> str:
 def _link_warnings(link: dict[str, Any]) -> None:
     """Su stderr i filtri che il link GeoLibre non porta e le differenze da sapere."""
     if link["untranslated"]:
-        flags = ", ".join("--" + name.replace("_", "-") for name in link["untranslated"])
+        names = ("open" if name == "open_data" else name for name in link["untranslated"])
+        flags = ", ".join("--" + name.replace("_", "-") for name in names)
         typer.echo(f"Non applicati nel link (il plugin non li ha): {flags}", err=True)
     for note in link["notes"]:
         typer.echo(f"Nota sul link: {note}", err=True)
@@ -263,6 +264,7 @@ def _no_results_hint(
     org: str | None = None,
     org_exact: str | None = None,
     inspire: bool = False,
+    open_data: bool = False,
 ) -> None:
     """Avviso su stderr per ricerca senza risultati, con suggerimenti contestuali."""
     hints: list[str] = []
@@ -324,6 +326,8 @@ def _no_results_hint(
         hints.append("rimuovi --data-category")
     if inspire:
         hints.append("rimuovi il filtro sul tema INSPIRE: il tema esiste solo su dataset e serie, mai sui servizi")
+    if open_data:
+        hints.append("rimuovi --open: molti enti non dichiarano la licenza nel campo degli open data")
     if time:
         hints.append("allarga o rimuovi --time (il periodo può non avere record)")
     if bbox:
@@ -594,6 +598,11 @@ def search(
         "--inspire-cluster",
         help="Cluster di temi INSPIRE, più cluster separati da virgola (es. mare-atmosfera). Elenco: discover --what inspire_themes.",
     ),
+    open_data: bool = typer.Option(
+        False,
+        "--open",
+        help="Solo le schede dichiarate open data (campo isOpendata non vuoto), come `open` negli output.",
+    ),
     time: str | None = typer.Option(None, "--time", help="Intervallo temporale della risorsa yyyy-mm-dd/yyyy-mm-dd."),
     modified: str | None = typer.Option(None, "--modified", help="Intervallo modifica record nel catalogo yyyy-mm-dd/yyyy-mm-dd."),
     updated_from: str | None = typer.Option(
@@ -675,6 +684,7 @@ def search(
             data_category=data_category,
             inspire_theme=inspire_theme,
             inspire_cluster=inspire_cluster,
+            open_data=open_data,
             time=time,
             modified=modified,
             updated_from=updated_from,
@@ -712,6 +722,7 @@ def search(
         data_category=data_category,
         inspire_theme=inspire_theme,
         inspire_cluster=inspire_cluster,
+        open_data=open_data,
         time=time,
         modified=modified,
         updated_from=updated_from,
@@ -733,14 +744,14 @@ def search(
         payload = {"total": payload.get("total"), "geolibre_search": link, **payload}
         output.emit(payload)
         if zero:
-            _no_results_hint(q, bbox, data_category, time, org, org_exact, bool(inspire_theme or inspire_cluster))
+            _no_results_hint(q, bbox, data_category, time, org, org_exact, bool(inspire_theme or inspire_cluster), open_data)
         elif _uses_date_filters(sort, modified, updated_from, updated_to, published_from, published_to, time):
             typer.echo(_RAW_DATE_NOTE, err=True)
         return
     if mode == "compact":
         rows = compact_results(payload)
         if not rows:
-            _no_results_hint(q, bbox, data_category, time, org, org_exact, bool(inspire_theme or inspire_cluster))
+            _no_results_hint(q, bbox, data_category, time, org, org_exact, bool(inspire_theme or inspire_cluster), open_data)
             return
         output.emit(payload, table_rows=rows)
         return
@@ -751,7 +762,7 @@ def search(
     else:
         rows = _result_rows(payload)
     if not rows:
-        _no_results_hint(q, bbox, data_category, time, org, org_exact, bool(inspire_theme or inspire_cluster))
+        _no_results_hint(q, bbox, data_category, time, org, org_exact, bool(inspire_theme or inspire_cluster), open_data)
         return
     title = f"RNDT — {payload.get('num', len(rows))} di {payload.get('total', '?')}"
     caption = _table_date_caption(rows[0])
@@ -819,6 +830,11 @@ def footprints(
         "--inspire-cluster",
         help="Cluster di temi INSPIRE, più cluster separati da virgola (es. mare-atmosfera). Elenco: discover --what inspire_themes.",
     ),
+    open_data: bool = typer.Option(
+        False,
+        "--open",
+        help="Solo le schede dichiarate open data (campo isOpendata non vuoto), come `open` negli output.",
+    ),
     time: str | None = typer.Option(None, "--time", help="Intervallo temporale della risorsa yyyy-mm-dd/yyyy-mm-dd."),
     modified: str | None = typer.Option(None, "--modified", help="Intervallo modifica record nel catalogo yyyy-mm-dd/yyyy-mm-dd."),
     updated_from: str | None = typer.Option(
@@ -866,6 +882,7 @@ def footprints(
             data_category=data_category,
             inspire_theme=inspire_theme,
             inspire_cluster=inspire_cluster,
+            open_data=open_data,
             time=time,
             modified=modified,
             updated_from=updated_from,
@@ -909,7 +926,7 @@ def footprints(
     }
     output.emit(geojson)
     if _total_count(payload) == 0:
-        _no_results_hint(q, bbox, data_category, time, org, org_exact, bool(inspire_theme or inspire_cluster))
+        _no_results_hint(q, bbox, data_category, time, org, org_exact, bool(inspire_theme or inspire_cluster), open_data)
 
 
 @app.command()

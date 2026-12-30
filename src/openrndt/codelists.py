@@ -36,7 +36,7 @@ DATA_CATEGORIES: dict[str, str] = {
 #
 # IMPORTANTE (verificato live): il meccanismo reale è `campo:asc|desc` su un campo
 # Elasticsearch *sortable* (keyword `_s`, data `_dt`, intero `_i`). I valori
-# "amichevoli" `dateDescending`/`dateAscending` documentati sulla pagina ufficiale
+# "amichevoli" `dateDescending`/`dateAscending`, sulla pagina ufficiale fino al 31/07/2026,
 # NON ordinano (su RNDT restituiscono ordine identico fra loro → ignorati;
 # riconfermato 2026-07-17). Il sort su `title` (campo text) in passato dava errore
 # "Fielddata is disabled", ma dal 2026-07-17 risulta funzionare: i campi garantiti
@@ -46,9 +46,11 @@ SORT_VALUES: dict[str, str] = {
     "apiso_Modified_dt:desc": "Per data: ultimi metadati modificati per primi (proxy migliore per 'più recenti').",
     "apiso_Modified_dt:asc": "Per data: metadati modificati meno di recente per primi.",
     "sys_modified_dt:desc": "Per data di reindex catalogo (poco utile: valori ravvicinati).",
-    "relevance": "⚠️ Ignorato dal server: stesso ordine del no-sort (verificato 2026-08-30).",
-    "dateDescending": "⚠️ Documentato ma NON ordina su RNDT (ignorato, identico a dateAscending).",
-    "dateAscending": "⚠️ Documentato ma NON ordina su RNDT (ignorato).",
+    "title:asc": "Per titolo, dalla A alla Z.",
+    "title:desc": "Per titolo, dalla Z alla A.",
+    "relevance": "Per rilevanza: è l'ordine predefinito, lo stesso che si ha senza --sort.",
+    "dateDescending": "⚠️ NON ordina (ignorato). Era nella pagina ufficiale fino al 31/07/2026.",
+    "dateAscending": "⚠️ NON ordina (ignorato). Era nella pagina ufficiale fino al 31/07/2026.",
 }
 
 # Formati output del parametro `f`.
@@ -91,6 +93,11 @@ SEARCH_PARAMS: dict[str, str] = {
     "inspire_cluster": (
         "Parametro CLI (non API): uno o più dei 9 cluster di temi INSPIRE, separati da "
         "virgola, in OR. Elenco: `discover --what inspire_themes`."
+    ),
+    "open_data": (
+        "Parametro CLI `--open` (non API): solo le schede dichiarate open data, tradotto in "
+        "`_exists_:isOpendata`, la regola indicata da AgID. Chi dichiara la licenza solo nei "
+        "vincoli d'uso resta fuori."
     ),
     "time":"Intervallo temporale della risorsa yyyy-mm-dd/yyyy-mm-dd.",
     "modified": "Intervallo di modifica del record nel catalogo yyyy-mm-dd/yyyy-mm-dd. Diverso da `time`: filtra quando il metadato è stato aggiornato nel RNDT, non la copertura temporale della risorsa.",
@@ -165,7 +172,7 @@ LUCENE_FIELDS: dict[str, str] = {
     "apiso_AccessConstraints_s": "Vincoli di accesso / licenza (es. CC BY 4.0)",
     "apiso_OtherConstraints_s": "Altri vincoli",
     "apiso_Classification_s": "Classificazione (es. unclassified)",
-    "isOpendata": "Licenza open data (stringa, es. 'CC BY 4.0'). Usa isOpendata:* per tutti gli open data.",
+    "isOpendata": "Licenza open data (stringa, es. 'CC BY 4.0'). Se non è vuoto la scheda è open data: per filtrare usa `--open`.",
     # Formato e qualità
     "apiso_Format_s": "Formati disponibili (es. GML, Shapefile, GeoTIFF)",
     "apiso_Denominator_i": "Denominatore scala (intero, usare range [min TO max])",

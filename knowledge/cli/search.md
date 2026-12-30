@@ -22,11 +22,12 @@ Interroga l'endpoint [/rest/metadata/search](/api/rndt-rest-api.md) del RNDT.
 | `--data-category`, `-c` | Una o più categorie ISO 19115 separate da virgola (es. `planningCadastre`). Tradotta internamente in `keywords_s:VAL` perché il parametro ufficiale `dataCategory` [non filtra](/api/known-issues.md). |
 | `--inspire-theme` | Uno o più temi INSPIRE, per codice o nome italiano o inglese, separati da virgola (es. `hy,ps`), in OR. La clausola su `INSPIRETheme_s` contiene tutte le forme del tema presenti nel catalogo: nome italiano, inglese, codice e altre grafie ([perché](/api/known-issues.md)). Solo dataset e serie: i servizi non hanno il tema. Valore sconosciuto → exit 2. |
 | `--inspire-cluster` | Uno o più dei 9 cluster di temi (es. `mare-atmosfera`), separati da virgola, in OR. In AND con `--inspire-theme` e gli altri filtri. Elenco: [`discover --what inspire_themes`](/cli/discover.md). |
+| `--open` | Solo le schede dichiarate open data: `isOpendata` non vuoto (`_exists_:isOpendata`), la regola indicata da AgID nella pagina delle API dal 6 novembre 2026 e la stessa del campo `open` negli output. 16.885 schede su 24.089 (2026-12-30). Chi dichiara la licenza solo nei vincoli d'uso resta fuori. Nel link GeoLibre diventa `rndtOpen=1`. Dalla 3.18.0. |
 | `--time` | Intervallo temporale della risorsa `yyyy-mm-dd/yyyy-mm-dd`. |
 | `--modified` | Intervallo di modifica del record nel catalogo (diverso da `--time`). |
 | `--updated-from` / `--updated-to` | Intervallo data aggiornamento metadato (campo `apiso_Modified_dt`) in formato `yyyy-mm-dd`. |
 | `--published-from` / `--published-to` | Intervallo data pubblicazione (campo `apiso_PublicationDate_dt`) in formato `yyyy-mm-dd`. |
-| `--sort` | `campo:asc\|desc` su campo sortable, es. `apiso_Modified_dt:desc`. I valori documentati `dateDescending`/`dateAscending` [NON ordinano](/api/known-issues.md). |
+| `--sort` | `campo:asc\|desc` su campo sortable, es. `apiso_Modified_dt:desc`. `title:asc\|desc` per titolo; `relevance` è l'ordine predefinito. I valori `dateDescending`/`dateAscending`, tolti dalla pagina ufficiale, [NON ordinano](/api/known-issues.md). |
 | `--start` | Indice 1-based del primo record (default 1). |
 | `--num`, `-n` | Numero massimo di record (default 10, max 5000). |
 | `--id` | Filtra per ID metadato specifico. |
@@ -57,7 +58,7 @@ openrndt --format csv search --q "catasto" --profile qgis -n 20
 openrndt search --org "comune di torino" -n 20
 
 # Query Lucene su campo specifico
-openrndt search -q 'apiso_OrganizationName_txt:ispra AND isOpendata:*'
+openrndt search -q 'apiso_OrganizationName_txt:ispra' --open
 ```
 
 # Campi data negli output
