@@ -477,6 +477,7 @@ Emilia-Romagna`). Dove l'ente c'è, il codice IPA è la via diretta: `openrndt s
 ### 9. Solo open data: 268 dataset sulle frane, con licenza
 
 ```bash
+# --open dalla 3.18.0; prima: --q "frane AND isOpendata:*"
 openrndt --format compact search --q frane --open --num 10
 # total: 268 (2026-08-09) — inventari IFFI, rilievi post-alluvione 2023, pericolosità…
 ```
@@ -507,6 +508,7 @@ I dati sono esposti come WFS su `sdi.isprambiente.it` e si scaricano con
 > Vedi a colpo d'occhio quali dataset coprono la tua area, direttamente in QGIS.
 
 ```bash
+# --open dalla 3.18.0; prima: --q "frane AND isOpendata:*"
 openrndt footprints --q frane --open --num 268 > frane_footprints.geojson
 ```
 

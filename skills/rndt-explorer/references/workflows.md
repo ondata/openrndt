@@ -192,6 +192,7 @@ openrndt footprints \
 ```bash
 # 1. cerca solo open data, scrematura veloce con compact:
 #    la colonna `resources` dice subito cosa offre ogni record
+# --open dalla 3.18.0; prima: --q "alluvioni AND isOpendata:*"
 openrndt --format compact search --q alluvioni --open --num 30
 # {"id":"ispra_rm:01IdroHazard_DT","title":"Popolazione rischio alluvioni - Dataset",...,"resources":["WFS","WMS"]}
 
