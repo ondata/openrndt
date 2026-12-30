@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30 (#48 segnalata ad AgID)
+
+- Inviato il punto 8: 54 schede di 6 enti che con il fileid non si aprono. Aggiornati il documento unico delle segnalazioni (fuori da git) e la tabella di `known-issues.md`.
+
 ## 2026-12-30 (release 3.17.1)
 
 - Codici IPA che `--ipa` trova davvero (#58, PR #59). Vocabolario rigenerato nella stessa PR.
