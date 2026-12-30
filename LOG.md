@@ -9,6 +9,12 @@
 - **#9 risolta a monte**, riprovata nell'interfaccia della Ricerca Dettagliata: 115 risultati con «Considera valori vuoti», 16 senza (a luglio 0 e 15). Aggiornati `known-issues.md` (punto 1 delle segnalazioni) e `advanced-search-form.md`.
 - **#4, #5 e #8 chiuse come «not planned»**: difetti ancora presenti, riverificati oggi, già segnalati ad AgID (punti 2, 3 e 6) e non correggibili qui. Lo stato resta nella tabella di `known-issues.md`.
 
+## 2026-12-30 (#31: troppi layer, sceglie l'utente)
+
+- `resources --layers` senza `--probe`: un servizio con più di 20 layer da provare non viene provato, stderr dice quanti sono; `--probe record` esplicito li prova tutti. In libreria `probe_limit`.
+- Messina, oggi di nuovo rotta: la prova dentro i limiti di scala dà `server-error`, quella da 4 km del plugin dà un'immagine vuota, cioè `ok` (3 volte su 3).
+- Soglia da un campione di schede di servizio: 55 servizi WMS letti su 80, 41 entro 20 layer, 9 oltre 50, uno con 1.129.
+
 ## 2026-11-26 (#31: GetMap di prova per layer WMS)
 
 - `resources --layers --probe record|all|none`: una GetMap 64x64 per layer WMS, esito in `getmap`/`getmap_error`. Default `record`: i layer della scheda (tutti per una scheda `service`, perché per titolo vincerebbe il layer sbagliato a Messina).
